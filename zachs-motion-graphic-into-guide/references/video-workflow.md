@@ -17,7 +17,7 @@ Read the transcript. Intro = "who I am, what I've done, why join" (≈30–60 s)
 cp -R assets/remotion-template PROJECT && (cd PROJECT && npm install)   # first time only
 python3 scripts/cut_pauses.py INPUT.mp4 work/audio.wav START END PROJECT/
 ```
-Cuts every run ≥ 0.2 s quieter than −35 dB, keeps 0.06 s of air each side, writes `PROJECT/public/raw.mp4` (30 fps, Apple hardware encoder; add `--software` if that fails) and `PROJECT/src/keep.json`.
+Cuts every run ≥ 0.2 s quieter than −35 dB, keeps 0.06 s of air each side, writes `PROJECT/public/raw.mp4` (30 fps) and `PROJECT/src/keep.json`. The video encoder is `h264_videotoolbox` on macOS and `libx264` on Linux. Pass `--software` or `--encoder libx264` to force the software encoder; pass `--encoder h264_videotoolbox` to force the Mac hardware encoder. The Mac fast path is unchanged when you pass neither flag.
 
 ## 3. Plan and write the graphics
 Make a table: time (original seconds) · what he says · graphic. One idea per graphic, from the template library. Mix layouts:
@@ -31,17 +31,17 @@ All times are **original-video seconds** (word starts from transcript.json); cut
 - `scenes` (full screen, face in the box), each `{"type", "from", "to", ...}`; every `[text, time]` pair pops in at that time:
   - `bigNumber`: `label [text,t]`, `prefix`, `value`, `at` (counts up), `underline t`, `chips [[text,t,blue?]]`
   - `bigStat`: `value "1%"`, `at`, `lines [[text,t]]`, `stairs t`
-  - `roadmap`: `title`, `road t`, `progress [t,dur]`, `stops` (up to 3), `goal [text,t]`
+  - `roadmap`: `title`, `road t`, `progress [t,dur]`, `stops` (3 keep the original spots; more are spread along the same road), `goal [text,t]`
   - `bars`: `title`, `axis t`, `bars [[label,height(≤360),t,blue?]]`, `note [text,t]`
-  - `list`: `title`, `items [[text,t,blue?]]` (up to 4)
-  - `steps`: `title`, `items [[text,t]]` (up to 4, numbered)
-The worked example in `src/plan.json` is his real intro. Need a new kind of scene? Add one component to `SCENE_TYPES` in `src/Intro.tsx` (copy the look from the template library), then use it from the plan. Keep content out of the face box: corner box covers x>1150, y>540 (1600×900 scene space); right box covers x>860.
+  - `list`: `title`, `items [[text,t,blue?]]` (4 rows use the original spacing; more rows shrink to fit, and stay left of the right-hand face box)
+  - `steps`: `title`, `items [[text,t]]` (4 steps use the original spacing; more steps shrink to fit)
+The worked example in `src/plan.json` is his real intro. Every sample card is already a scene type — pick it from `references/scene-catalog.md` and put it in `scenes` (or, for `onCamera` and `proTip`, it draws on top of a full-screen face). Times are original-video seconds. Omit `start` and the sample motion begins at `from`. `title`, `texts`, and `counts` replace the sample copy. `fit` defaults to scaling the card out of the face box (`"none"` keeps the full-bleed sample). Need a kind of scene that is not in the catalog? Add one component to `SCENE_TYPES` in `src/Intro.tsx` (copy the look from the template library), then use it from the plan. Keep content out of the face box: corner box covers x>1150, y>540 (1600×900 scene space); right box covers x>860.
 
 ## 4. Render (test frames + video in one process)
 ```bash
 cd PROJECT && node render.mjs out/video.mp4 --stills out/stills
 ```
-Bundles once, opens Chrome once, renders 10 test frames, then the video. Fast path: Chrome draws only the graphics with a see-through hole for his face (`out/graphics.mov`); ffmpeg then fills the hole with his face video, using the same box math (`src/timing.ts`). To look at frames first: add `--no-video`. If anything looks off, `--classic` renders the old all-in-Chrome way (slower, same look).
+Bundles once, opens Chrome once, renders 10 test frames, then the video. Fast path: Chrome draws only the stretches that actually show a graphic or an overlay, in pieces of about 20 seconds, with a see-through hole for his face. ffmpeg composites each piece on its own (so a 10–15 min video is not one giant graph), cuts the plain talking-head stretches straight through, and locks every piece to an exact frame count before concatenating. The final H.264 encoder matches the pause cut: `h264_videotoolbox` on macOS, `libx264` otherwise (`--software` or `--encoder` to override). After the picture is assembled, audio is normalized to **−14 LUFS** with a true peak of **−1 dBTP**. To look at frames first: add `--no-video`. If anything looks off, `--classic` renders the old all-in-Chrome way (slower, same look) and still runs the loudness step. To see every scene in order (no face video): `node render-gallery.mjs` writes a still of each card to `gallery-stills/`.
 
 ## 5. Check (one command, runs in parallel)
 ```bash

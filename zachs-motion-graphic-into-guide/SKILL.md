@@ -10,6 +10,7 @@ Zach teaches AI automation (5–15 min YouTube videos, plus Reels). AI makes his
 ## Files in this skill
 - `references/style-guide.md` — **read first, every time.** His look and every rule he has given (colors, motion, layout, what he disliked).
 - `references/template-library.md` — the 61 templates by section, and how the sample engine works.
+- `references/scene-catalog.md` — every Remotion scene type: name, look, params, and a minimal `plan.json` example. Drop one into `src/plan.json` without writing a component.
 - `references/video-workflow.md` — step-by-step: transcribe, find the section, cut pauses, map words to graphics, render, check.
 - `assets/motion-samples.html` — the live template library (one HTML page, 61 animated cards). Copy patterns from it.
 - `assets/remotion-template/` — Remotion project that puts graphics over his face video, with a moving face box. `src/plan.json` is his real 50-second intro as a worked example; `src/Intro.tsx` holds the scene templates.

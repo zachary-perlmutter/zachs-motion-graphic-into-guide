@@ -1,0 +1,26 @@
+import type {FC} from 'react';
+
+export type TextSlot = {id: string; def: string; role: 'title' | 'text'};
+export type CountSlot = {id: string; to: number; from: number; atMs: number; durMs: number};
+export type BeatSlot = {id: string; ms: number; fx: string; durMs: number};
+
+export type CardDef = {
+  type: string;
+  name: string;
+  look: string;
+  section: string;
+  overlay: boolean;
+  clearsCorner: boolean;
+  clearsRight: boolean;
+  fit: 'auto' | 'none';
+  seconds: number;
+  stillMs: number;
+  titleIndex: number;
+  texts: TextSlot[];
+  counts: CountSlot[];
+  beats: BeatSlot[];
+  svg: string;
+};
+
+export type SceneProps = {t: number; p: Record<string, unknown>; face?: string; embed?: boolean};
+export type SceneComp = FC<SceneProps> & {overlay?: boolean; standalone?: boolean};

@@ -8,4 +8,6 @@ speedup/run-*/
 .DS_Store
 *.png
 *.jpg
+!zachs-motion-graphic-into-guide/assets/remotion-template/gallery-stills/
+!zachs-motion-graphic-into-guide/assets/remotion-template/gallery-stills/**
 speedup/psnr.log
