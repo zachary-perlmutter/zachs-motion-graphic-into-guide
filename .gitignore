@@ -1,0 +1,11 @@
+node_modules/
+out/
+speedup/run-*/
+**/public/*.mp4
+*.mp4
+*.mov
+*.wav
+.DS_Store
+*.png
+*.jpg
+speedup/psnr.log

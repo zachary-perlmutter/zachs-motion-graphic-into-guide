@@ -1,0 +1,21 @@
+{
+  "cam": [[0, "full"], [2.6, "corner"], [7.5, "full"], [12.8, "corner"], [31.0, "full"], [35.0, "right"], [48.0, "full"]],
+  "overlays": [
+    {"type": "name", "at": 1.1, "to": 2.75, "title": "Zach", "sub": "AI automation"},
+    {"type": "word", "at": 8.74, "to": 11.4, "text": "Worked with big companies"},
+    {"type": "word", "at": 11.4, "to": 12.95, "text": "Like Disney"},
+    {"type": "word", "at": 32.6, "to": 35.1, "text": "Easier than you think"}
+  ],
+  "scenes": [
+    {"type": "bigNumber", "from": 2.6, "to": 7.95, "label": ["Made in my career", 3.05], "prefix": "$", "value": 750000, "at": 2.84,
+     "underline": 4.0, "chips": [["Software", 5.48], ["Automations", 6.08, true]]},
+    {"type": "bigStat", "from": 12.8, "to": 16.2, "value": "1%", "at": 13.58, "lines": [["better", 14.28], ["every day", 14.64]], "stairs": 14.7},
+    {"type": "roadmap", "from": 16.2, "to": 27.0, "title": ["Your roadmap", 18.9], "road": 19.24, "progress": [22.4, 3.7],
+     "stops": [["Start", 19.3], ["Tools", 20.7], ["Automations", 21.9]], "goal": ["First client", 26.14]},
+    {"type": "bars", "from": 27.0, "to": 31.45, "title": ["Your first client pays", 27.1], "axis": 27.2,
+     "bars": [["$5K", 120, 27.86], ["$10K", 240, 28.36], ["$15K", 360, 29.08, true]], "note": ["per job", 29.7]},
+    {"type": "list", "from": 35.0, "to": 40.3, "title": ["The tools", 35.4], "items": [["Grok", 37.2], ["Claude", 37.9, true], ["ChatGPT", 38.8]]},
+    {"type": "steps", "from": 40.3, "to": 48.45, "title": ["Level up", 40.4],
+     "items": [["Know the tools", 40.52], ["Use the tools", 41.66], ["Make it a superpower", 44.84], ["Learn the connectors", 46.96]]}
+  ]
+}

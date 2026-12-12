@@ -1,0 +1,53 @@
+# Video workflow (raw recording → edited section with graphics)
+
+Tools (ask before installing): ffmpeg, Python with `faster-whisper` (small.en model, ~300 MB), Node + Remotion (~200 MB). All run locally.
+
+Fast path = **4 commands**, about 38 s of computer time for a 50 s intro on an M5 Pro
+(the first version took 81 s and ~15 separate steps). Don't add extra steps between them.
+
+## 1. Transcribe only what you need
+```bash
+python3 scripts/transcribe.py INPUT.mp4 work/ --max 90
+```
+`--max 90` = only the first 90 s (an intro lives there; drop it for other sections). Greedy decoding (`--beam 1`, default) is 2x faster with the same words and timings. Prints each line with times; writes `work/transcript.json` and `work/audio.wav`. His raw videos so far: 1920×1080 60 fps, him talking to camera — no need to look at frames unless the setup is new.
+
+## 2. Find the section, cut every pause
+Read the transcript. Intro = "who I am, what I've done, why join" (≈30–60 s). End on a finished sentence. Then:
+```bash
+cp -R assets/remotion-template PROJECT && (cd PROJECT && npm install)   # first time only
+python3 scripts/cut_pauses.py INPUT.mp4 work/audio.wav START END PROJECT/
+```
+Cuts every run ≥ 0.2 s quieter than −35 dB, keeps 0.06 s of air each side, writes `PROJECT/public/raw.mp4` (30 fps, Apple hardware encoder; add `--software` if that fails) and `PROJECT/src/keep.json`.
+
+## 3. Plan and write the graphics
+Make a table: time (original seconds) · what he says · graphic. One idea per graphic, from the template library. Mix layouts:
+- Full face + overlay (name tag at his name; key-word card for short punchy lines).
+- Graphic full screen + face in rounded corner box for numbers, roadmaps, charts.
+- Face box on the right half when a list fills the left side.
+Write it as `PROJECT/src/plan.json` — no code. A 50 s intro is ~20 lines (the old way was ~130 lines of code).
+All times are **original-video seconds** (word starts from transcript.json); cuts never break sync.
+- `cam`: `[[time, "full" | "corner" | "right"], ...]` — where his face box goes (moves over 0.45 s).
+- `overlays` (on top of his face): `{"type":"name","at","to","title","sub"}`, `{"type":"word","at","to","text"}`.
+- `scenes` (full screen, face in the box), each `{"type", "from", "to", ...}`; every `[text, time]` pair pops in at that time:
+  - `bigNumber`: `label [text,t]`, `prefix`, `value`, `at` (counts up), `underline t`, `chips [[text,t,blue?]]`
+  - `bigStat`: `value "1%"`, `at`, `lines [[text,t]]`, `stairs t`
+  - `roadmap`: `title`, `road t`, `progress [t,dur]`, `stops` (up to 3), `goal [text,t]`
+  - `bars`: `title`, `axis t`, `bars [[label,height(≤360),t,blue?]]`, `note [text,t]`
+  - `list`: `title`, `items [[text,t,blue?]]` (up to 4)
+  - `steps`: `title`, `items [[text,t]]` (up to 4, numbered)
+The worked example in `src/plan.json` is his real intro. Need a new kind of scene? Add one component to `SCENE_TYPES` in `src/Intro.tsx` (copy the look from the template library), then use it from the plan. Keep content out of the face box: corner box covers x>1150, y>540 (1600×900 scene space); right box covers x>860.
+
+## 4. Render (test frames + video in one process)
+```bash
+cd PROJECT && node render.mjs out/video.mp4 --stills out/stills
+```
+Bundles once, opens Chrome once, renders 10 test frames, then the video. Fast path: Chrome draws only the graphics with a see-through hole for his face (`out/graphics.mov`); ffmpeg then fills the hole with his face video, using the same box math (`src/timing.ts`). To look at frames first: add `--no-video`. If anything looks off, `--classic` renders the old all-in-Chrome way (slower, same look).
+
+## 5. Check (one command, runs in parallel)
+```bash
+python3 scripts/check_video.py PROJECT/out/video.mp4 PROJECT work/check --words zach,disney,roadmap
+```
+Prints length and sound level, writes a contact sheet (`work/check/sheet.jpg`, look at it once), and re-transcribes the output mapping chosen words back to original time — compare against your plan (should be within ~0.1 s). Tell him what you checked and that you haven't watched it end to end.
+
+## Where the time goes (50 s intro, M5 Pro)
+transcribe 5 s · cut pauses 5 s · test frames + graphics + face 16 s · check 3 s = **~30 s** (first version: 81 s, ~15 steps, ~130 lines of code to write).

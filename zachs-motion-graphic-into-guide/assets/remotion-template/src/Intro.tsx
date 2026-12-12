@@ -1,0 +1,220 @@
+import React from 'react';
+import {AbsoluteFill, OffthreadVideo, staticFile, useCurrentFrame, interpolate, Easing} from 'remotion';
+import {loadFont} from '@remotion/google-fonts/Inter';
+import KEEP from './keep.json';
+import PLAN from './plan.json';
+import {makeToSrc, durationOf, makeCamAt, Box} from './timing';
+
+// Everything this video shows comes from plan.json (times in ORIGINAL-video seconds).
+// This file is the template set; only edit it to add a new scene type.
+
+const {fontFamily} = loadFont('normal', {weights: ['400', '600', '700', '800'], subsets: ['latin']});
+
+export const FPS = 30;
+const toSrc = makeToSrc(KEEP as number[][]);
+export const DURATION = durationOf(KEEP as number[][]);
+const camAt = makeCamAt(PLAN.cam as [number, string][]);
+
+// Brand: white, black, one blue. Clean shapes. Text always contrasts.
+const A = '#0a5cd8', INK = '#0b0b0b', MUT = '#6b6b6b', TR = '#e2e2e2';
+const C = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+const io = Easing.bezier(0.65, 0, 0.35, 1);
+const k = (t: number, a: number, d: number, e = io) => interpolate(t, [a, a + d], [0, 1], {...C, easing: e});
+
+// ---------- animation helpers (SVG, 1600x900 space) ----------
+type P = {t: number; at: number; children?: React.ReactNode};
+const box = {transformBox: 'fill-box', transformOrigin: 'center'} as React.CSSProperties;
+const Pop: React.FC<P> = ({t, at, children}) => {
+  const s = t < at ? 0.5 : interpolate(t, [at, at + 0.3, at + 0.45], [0.5, 1.08, 1], C);
+  return <g style={{...box, opacity: k(t, at, 0.15), transform: `scale(${s})`}}>{children}</g>;
+};
+const Up: React.FC<P> = ({t, at, children}) => {
+  const p = k(t, at, 0.7, Easing.out(Easing.exp));
+  return <g style={{opacity: k(t, at, 0.3), transform: `translateY(${40 * (1 - p)}px)`}}>{children}</g>;
+};
+const Show: React.FC<P> = ({t, at, children}) => <g style={{opacity: k(t, at, 0.12)}}>{children}</g>;
+const Draw: React.FC<{t: number; at: number; dur?: number; d: string; color?: string; w?: number}> = ({t, at, dur = 0.7, d, color = INK, w = 5}) => (
+  <path d={d} pathLength={1} fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round"
+    strokeDasharray={1} strokeDashoffset={1 - k(t, at, dur)} />
+);
+const Grow: React.FC<P> = ({t, at, children}) => (
+  <g style={{transformBox: 'fill-box', transformOrigin: 'center bottom', transform: `scaleY(${k(t, at, 0.35, Easing.out(Easing.cubic))})`}}>{children}</g>
+);
+const topRounded = (x: number, y: number, w: number, base: number, r = 20) =>
+  `M${x} ${base} V${y + r} Q${x} ${y} ${x + r} ${y} H${x + w - r} Q${x + w} ${y} ${x + w} ${y + r} V${base} Z`;
+const T: React.FC<{x: number; y: number; s: number; w?: number; c?: string; a?: 'start' | 'middle' | 'end'; children: React.ReactNode}> =
+  ({x, y, s, w = 700, c = INK, a = 'start', children}) => (
+    <text x={x} y={y} fontSize={s} fontWeight={w} fill={c} textAnchor={a} fontFamily={fontFamily}>{children}</text>
+  );
+const Title: React.FC<{t: number; v?: [string, number]}> = ({t, v}) =>
+  v ? <Up t={t} at={v[1]}><T x={110} y={155} s={66} w={800}>{v[0]}</T></Up> : null;
+
+// ---------- face box (see timing.ts) ----------
+const roundRect = ({x, y, w, h, r}: Box) =>
+  `M${x + r} ${y} H${x + w - r} A${r} ${r} 0 0 1 ${x + w} ${y + r} V${y + h - r} A${r} ${r} 0 0 1 ${x + w - r} ${y + h} ` +
+  `H${x + r} A${r} ${r} 0 0 1 ${x} ${y + h - r} V${y + r} A${r} ${r} 0 0 1 ${x + r} ${y} Z`;
+
+// ---------- scene templates (plan.json "type") ----------
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type S = React.FC<{t: number; p: any}>;
+
+const bigNumber: S = ({t, p}) => {
+  const v = Math.round(p.value * k(t, p.at, 1.0, Easing.out(Easing.cubic)));
+  let x = 140;
+  return (
+    <>
+      {p.label && <Show t={t} at={p.label[1]}><T x={140} y={210} s={48} w={600} c={MUT}>{p.label[0]}</T></Show>}
+      <Show t={t} at={p.at}><T x={140} y={430} s={210} w={800}>{(p.prefix || '') + v.toLocaleString('en-US') + (p.suffix || '')}</T></Show>
+      {p.underline && <Draw t={t} at={p.underline} d="M150 485 Q600 520 1100 478" color={A} w={14} />}
+      {(p.chips || []).map(([label, at, blue]: [string, number, boolean?]) => {
+        const w = label.length * 26 + 100, cx = x;
+        x += w + 30;
+        return (
+          <Pop key={label} t={t} at={at}>
+            <rect x={cx} y={590} width={w} height={110} rx={24} fill={blue ? A : '#fff'} stroke={blue ? A : MUT} strokeWidth={blue ? 0 : 3} />
+            <T x={cx + w / 2} y={662} s={46} a="middle" c={blue ? '#fff' : INK}>{label}</T>
+          </Pop>
+        );
+      })}
+    </>
+  );
+};
+
+const bigStat: S = ({t, p}) => (
+  <>
+    <Pop t={t} at={p.at}><T x={140} y={470} s={300} w={800} c={A}>{p.value}</T></Pop>
+    {(p.lines || []).map(([line, at]: [string, number], i: number) => (
+      <Up key={line} t={t} at={at}><T x={620} y={380 + i * 110} s={96} w={800}>{line}</T></Up>
+    ))}
+    {p.stairs && <Draw t={t} at={p.stairs} dur={1.4} color={A} w={10}
+      d="M140 820 H260 V790 H380 V760 H500 V730 H620 V700 H740 V670 H860 V640 H980 V610 H1080" />}
+  </>
+);
+
+const ROAD = 'M180 700 C380 700 360 420 560 420 C760 420 760 640 940 640 C1120 640 1120 300 1300 300';
+const STOPS: [number, number, number][] = [[180, 700, 790], [560, 420, 350], [940, 640, 730]];
+const roadmap: S = ({t, p}) => (
+  <>
+    <Title t={t} v={p.title} />
+    <Draw t={t} at={p.road} dur={1.2} d={ROAD} color={TR} w={34} />
+    {p.progress && <Draw t={t} at={p.progress[0]} dur={p.progress[1]} d={ROAD} color={A} w={12} />}
+    {(p.stops || []).slice(0, 3).map(([label, at]: [string, number], i: number) => (
+      <Pop key={label} t={t} at={at}>
+        <circle cx={STOPS[i][0]} cy={STOPS[i][1]} r={30} fill="#fff" stroke={MUT} strokeWidth={4} />
+        <T x={STOPS[i][0]} y={STOPS[i][2]} s={44} a="middle">{label}</T>
+      </Pop>
+    ))}
+    {p.goal && (
+      <Pop t={t} at={p.goal[1]}>
+        <path d="M1300 300 V170" stroke={INK} strokeWidth={6} strokeLinecap="round" />
+        <path d="M1300 170 H1400 L1375 200 L1400 230 H1300 Z" fill={A} />
+        <circle cx={1300} cy={300} r={30} fill={A} />
+        <T x={1272} y={215} s={44} a="end">{p.goal[0]}</T>
+      </Pop>
+    )}
+  </>
+);
+
+const bars: S = ({t, p}) => {
+  const list = p.bars as [string, number, number, boolean?][];
+  const maxH = Math.max(...list.map((b) => b[1]));
+  const lastX = 200 + (list.length - 1) * 280;
+  return (
+    <>
+      <Title t={t} v={p.title} />
+      <Draw t={t} at={p.axis ?? p.title?.[1] ?? 0} d={`M160 760 H${lastX + 260}`} w={4} />
+      {list.map(([label, h, at, blue], i) => {
+        const x = 200 + i * 280;
+        return (
+          <g key={label}>
+            <Grow t={t} at={at}><path d={topRounded(x, 760 - h, 200, 760)} fill={blue ? A : TR} /></Grow>
+            <Show t={t} at={at + 0.2}><T x={x + 100} y={760 - h - 30} s={58} w={800} a="middle">{label}</T></Show>
+          </g>
+        );
+      })}
+      {p.note && <Show t={t} at={p.note[1]}><T x={lastX + 230} y={760 - maxH + 20} s={52} w={700} c={MUT}>{p.note[0]}</T></Show>}
+    </>
+  );
+};
+
+const list: S = ({t, p}) => (
+  <>
+    <Title t={t} v={p.title} />
+    {(p.items as [string, number, boolean?][]).map(([name, at, blue], i) => (
+      <Pop key={name} t={t} at={at}>
+        <rect x={100} y={260 + i * 150} width={Math.max(520, name.length * 30 + 160)} height={120} rx={28} fill={blue ? A : '#fff'} stroke={blue ? A : MUT} strokeWidth={3} />
+        <circle cx={165} cy={320 + i * 150} r={16} fill={blue ? '#fff' : A} />
+        <T x={205} y={338 + i * 150} s={52} c={blue ? '#fff' : INK}>{name}</T>
+      </Pop>
+    ))}
+  </>
+);
+
+const steps: S = ({t, p}) => {
+  const items = p.items as [string, number][];
+  return (
+    <>
+      <Title t={t} v={p.title} />
+      {items.slice(1).map(([, at], i) => (
+        <Draw key={i} t={t} at={at - 0.3} dur={0.3} w={4} d={`M150 ${290 + i * 150 + 58} V${290 + (i + 1) * 150 - 58}`} />
+      ))}
+      {items.map(([label, at], i) => (
+        <g key={label}>
+          <Pop t={t} at={at}>
+            <circle cx={150} cy={290 + i * 150} r={50} fill={A} />
+            <T x={150} y={308 + i * 150} s={52} w={800} c="#fff" a="middle">{i + 1}</T>
+          </Pop>
+          <Up t={t} at={at + 0.1}><T x={235} y={306 + i * 150} s={46} w={600}>{label}</T></Up>
+        </g>
+      ))}
+    </>
+  );
+};
+
+const SCENE_TYPES: Record<string, S> = {bigNumber, bigStat, roadmap, bars, list, steps};
+
+// ---------- overlays on top of your face ----------
+const NameTag: React.FC<{t: number; p: any}> = ({t, p}) => (
+  <div style={{position: 'absolute', left: 84, bottom: 96, opacity: k(t, p.at, 0.12), background: '#fff', border: '3px solid #111',
+    borderRadius: 28, padding: '22px 44px 22px 30px', display: 'flex', alignItems: 'center', gap: 24, fontFamily}}>
+    <div style={{width: 56, height: 56, borderRadius: 28, background: A}} />
+    <div><div style={{fontSize: 50, fontWeight: 800, color: INK, lineHeight: 1.1}}>{p.title}</div>
+      <div style={{fontSize: 34, color: '#555', lineHeight: 1.2}}>{p.sub}</div></div>
+  </div>
+);
+const KeyWord: React.FC<{t: number; p: any}> = ({t, p}) => (
+  <div style={{position: 'absolute', left: 0, right: 0, bottom: 130, display: 'flex', justifyContent: 'center', opacity: k(t, p.at, 0.12)}}>
+    <div style={{background: A, color: '#fff', fontFamily, fontSize: 84, fontWeight: 800, padding: '24px 60px', borderRadius: 28, lineHeight: 1.1}}>{p.text}</div>
+  </div>
+);
+const OVERLAY_TYPES: Record<string, React.FC<{t: number; p: any}>> = {name: NameTag, word: KeyWord};
+
+// layer="all": everything (used for preview stills).
+// layer="graphics": no face video; the face box is a see-through hole. compose.py fills it with ffmpeg.
+export const Intro: React.FC<{layer?: 'all' | 'graphics'}> = ({layer = 'all'}) => {
+  const t = toSrc(useCurrentFrame() / FPS);
+  const {box: b, graphic} = camAt(t);
+  const hole = `path(evenodd, "M0 0 H1920 V1080 H0 Z ${roundRect(b)}")`;
+  return (
+    <AbsoluteFill style={{background: layer === 'all' ? '#000' : 'transparent', fontFamily}}>
+      <div style={{position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, borderRadius: b.r, overflow: 'hidden',
+        boxShadow: graphic ? '0 0 0 4000px #fff' : 'none'}}>
+        {layer === 'all' && <OffthreadVideo src={staticFile('raw.mp4')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />}
+      </div>
+      {graphic && (
+        <svg viewBox="0 0 1600 900" style={{position: 'absolute', inset: 0, width: 1920, height: 1080, clipPath: hole}}>
+          {(PLAN.scenes as any[]).filter((s) => t >= s.from && t < s.to).map((s) => {
+            const Scene = SCENE_TYPES[s.type];
+            return <Scene key={s.from} t={t} p={s} />;
+          })}
+        </svg>
+      )}
+      {b.b > 0 && <div style={{position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, borderRadius: b.r,
+        boxSizing: 'border-box', border: `${b.b}px solid #fff`}} />}
+      {(PLAN.overlays as any[]).filter((o) => t >= o.at && t < o.to).map((o) => {
+        const O = OVERLAY_TYPES[o.type];
+        return <O key={o.at} t={t} p={o} />;
+      })}
+    </AbsoluteFill>
+  );
+};
