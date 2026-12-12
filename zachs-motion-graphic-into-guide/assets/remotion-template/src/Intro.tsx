@@ -5,6 +5,7 @@ import KEEP from './keep.json';
 import PLAN from './plan.json';
 import {makeToSrc, durationOf, makeCamAt, Box} from './timing';
 import {LIBRARY_TYPES} from './motion/library';
+import {listRows, listWidth, stepRows, roadStops} from './layout';
 
 // Everything this video shows comes from plan.json (times in ORIGINAL-video seconds).
 // This file is the template set; only edit it to add a new scene type.
@@ -93,16 +94,17 @@ const bigStat: S = ({t, p}) => (
 );
 
 const ROAD = 'M180 700 C380 700 360 420 560 420 C760 420 760 640 940 640 C1120 640 1120 300 1300 300';
-const STOPS: [number, number, number][] = [[180, 700, 790], [560, 420, 350], [940, 640, 730]];
-const roadmap: S = ({t, p}) => (
+const roadmap: S = ({t, p}) => {
+  const stops = roadStops((p.stops || []).length);
+  return (
   <>
     <Title t={t} v={p.title} />
     <Draw t={t} at={p.road} dur={1.2} d={ROAD} color={TR} w={34} />
     {p.progress && <Draw t={t} at={p.progress[0]} dur={p.progress[1]} d={ROAD} color={A} w={12} />}
-    {(p.stops || []).slice(0, 3).map(([label, at]: [string, number], i: number) => (
-      <Pop key={label} t={t} at={at}>
-        <circle cx={STOPS[i][0]} cy={STOPS[i][1]} r={30} fill="#fff" stroke={MUT} strokeWidth={4} />
-        <T x={STOPS[i][0]} y={STOPS[i][2]} s={44} a="middle">{label}</T>
+    {(p.stops || []).map(([label, at]: [string, number], i: number) => (
+      <Pop key={label + i} t={t} at={at}>
+        <circle cx={stops[i].x} cy={stops[i].y} r={30} fill="#fff" stroke={MUT} strokeWidth={4} />
+        <T x={stops[i].labelX} y={stops[i].labelY} s={44} a={stops[i].anchor}>{label}</T>
       </Pop>
     ))}
     {p.goal && (
@@ -114,7 +116,8 @@ const roadmap: S = ({t, p}) => (
       </Pop>
     )}
   </>
-);
+  );
+};
 
 const bars: S = ({t, p}) => {
   const list = p.bars as [string, number, number, boolean?][];
@@ -138,36 +141,50 @@ const bars: S = ({t, p}) => {
   );
 };
 
-const list: S = ({t, p}) => (
-  <>
-    <Title t={t} v={p.title} />
-    {(p.items as [string, number, boolean?][]).map(([name, at, blue], i) => (
-      <Pop key={name} t={t} at={at}>
-        <rect x={100} y={260 + i * 150} width={Math.max(520, name.length * 30 + 160)} height={120} rx={28} fill={blue ? A : '#fff'} stroke={blue ? A : MUT} strokeWidth={3} />
-        <circle cx={165} cy={320 + i * 150} r={16} fill={blue ? '#fff' : A} />
-        <T x={205} y={338 + i * 150} s={52} c={blue ? '#fff' : INK}>{name}</T>
-      </Pop>
-    ))}
-  </>
-);
-
-const steps: S = ({t, p}) => {
-  const items = p.items as [string, number][];
+const list: S = ({t, p}) => {
+  const items = (p.items || []) as [string, number, boolean?][];
+  const rows = listRows(items.length);
   return (
     <>
       <Title t={t} v={p.title} />
-      {items.slice(1).map(([, at], i) => (
-        <Draw key={i} t={t} at={at - 0.3} dur={0.3} w={4} d={`M150 ${290 + i * 150 + 58} V${290 + (i + 1) * 150 - 58}`} />
-      ))}
-      {items.map(([label, at], i) => (
-        <g key={label}>
-          <Pop t={t} at={at}>
-            <circle cx={150} cy={290 + i * 150} r={50} fill={A} />
-            <T x={150} y={308 + i * 150} s={52} w={800} c="#fff" a="middle">{i + 1}</T>
+      {items.map(([name, at, blue], i) => {
+        const row = rows[i];
+        const w = listWidth(name);
+        return (
+          <Pop key={name + i} t={t} at={at}>
+            <rect x={100} y={row.y} width={w} height={row.h} rx={28} fill={blue ? A : '#fff'} stroke={blue ? A : MUT} strokeWidth={3} />
+            <circle cx={165} cy={row.cy} r={row.r} fill={blue ? '#fff' : A} />
+            <T x={205} y={row.textY} s={row.font} c={blue ? '#fff' : INK}>{name}</T>
           </Pop>
-          <Up t={t} at={at + 0.1}><T x={235} y={306 + i * 150} s={46} w={600}>{label}</T></Up>
-        </g>
-      ))}
+        );
+      })}
+    </>
+  );
+};
+
+const steps: S = ({t, p}) => {
+  const items = (p.items || []) as [string, number][];
+  const rows = stepRows(items.length);
+  return (
+    <>
+      <Title t={t} v={p.title} />
+      {items.slice(1).map(([, at], i) => {
+        const a = rows[i];
+        const b = rows[i + 1];
+        return <Draw key={i} t={t} at={at - 0.3} dur={0.3} w={4} d={`M150 ${a.cy + a.r + 8} V${b.cy - b.r - 8}`} />;
+      })}
+      {items.map(([label, at], i) => {
+        const row = rows[i];
+        return (
+          <g key={label + i}>
+            <Pop t={t} at={at}>
+              <circle cx={150} cy={row.cy} r={row.r} fill={A} />
+              <T x={150} y={row.numY} s={row.font} w={800} c="#fff" a="middle">{i + 1}</T>
+            </Pop>
+            <Up t={t} at={at + 0.1}><T x={235} y={row.labelY} s={row.labelFont} w={600}>{label}</T></Up>
+          </g>
+        );
+      })}
     </>
   );
 };

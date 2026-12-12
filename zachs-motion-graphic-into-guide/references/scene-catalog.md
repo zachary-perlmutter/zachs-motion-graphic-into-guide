@@ -40,7 +40,7 @@ One huge stat, two lines, and a rising stair line.
 
 ### `roadmap`
 
-A road, three stops, and a goal flag.
+A road, stops, and a goal flag. Three stops use the original spots. More stops spread along the same road, leaving the end for the flag.
 
 ```json
 {"type":"roadmap","from":16.2,"to":27,"title":["Your roadmap",18.9],"road":19.24,"progress":[22.4,3.7],"stops":[["Start",19.3],["Tools",20.7],["Automations",21.9]],"goal":["First client",26.14]}
@@ -56,7 +56,7 @@ Bars that grow from a shared baseline. Height is pixels, max about 360.
 
 ### `list`
 
-Up to four rows. Use with the face box on the right.
+Rows on the left. Use with the face box on the right. Four rows use the original spacing. More rows shrink to fit the frame and stay left of x=860.
 
 ```json
 {"type":"list","from":35,"to":40.3,"title":["The tools",35.4],"items":[["Grok",37.2],["Claude",37.9,true],["ChatGPT",38.8]]}
@@ -64,7 +64,7 @@ Up to four rows. Use with the face box on the right.
 
 ### `steps`
 
-Up to four numbered steps.
+Numbered steps. Four steps use the original spacing. More steps shrink to fit the frame.
 
 ```json
 {"type":"steps","from":40.3,"to":48.4,"title":["Level up",40.4],"items":[["Know the tools",40.52],["Use the tools",41.66],["Make it a superpower",44.84],["Learn the connectors",46.96]]}
