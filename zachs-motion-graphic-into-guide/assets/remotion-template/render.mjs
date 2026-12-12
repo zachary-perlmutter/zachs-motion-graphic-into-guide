@@ -1,5 +1,7 @@
 // Bundle once, open Chrome once, render test frames, then the video.
 // Usage: node render.mjs OUT.mp4 [--stills DIR] [--frames 60,300] [--no-video] [--classic]
+//        [--software] [--encoder libx264|h264_videotoolbox]
+// Final encode: h264_videotoolbox on macOS, libx264 everywhere else. --software forces libx264.
 //
 // Fast path (default): Chrome draws only the graphics, with a see-through hole for the face box
 // (ProRes 4444 with alpha). ffmpeg then puts the face video in the hole, frame by frame, using the
@@ -19,6 +21,15 @@ const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : un
 const stillsDir = opt('--stills');
 const noVideo = args.includes('--no-video');
 const classic = args.includes('--classic');
+const encoderFlag = opt('--encoder');
+const encoder = encoderFlag || (args.includes('--software') || process.platform !== 'darwin' ? 'libx264' : 'h264_videotoolbox');
+if (encoder !== 'libx264' && encoder !== 'h264_videotoolbox') {
+  console.error('encoder must be libx264 or h264_videotoolbox');
+  process.exit(1);
+}
+const venc = encoder === 'libx264'
+  ? ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17']
+  : ['-c:v', 'h264_videotoolbox', '-b:v', '16M'];
 const t0 = Date.now();
 const lap = (label) => console.log(`${label.padEnd(14)} ${((Date.now() - t0) / 1000).toFixed(2)}s`);
 fs.mkdirSync(path.dirname(out), {recursive: true});
@@ -86,8 +97,9 @@ if (!noVideo && !classic) {
     `;${runs.map((_, i) => `[f${i}]`).join('')}concat=n=${runs.length}:v=1:a=0,setpts=N/${fps}/TB[face];[1:v]setpts=N/${fps}/TB[gfx];[face][gfx]overlay=format=auto,format=yuv420p[v]`;
   const fcFile = path.join(path.dirname(out), 'compose.txt');
   fs.writeFileSync(fcFile, fc);
+  console.log(`encoder ${encoder}`);
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', 'public/raw.mp4', '-i', gfx, '-/filter_complex', fcFile,
-    '-map', '[v]', '-map', '0:a', '-frames:v', String(n), '-c:v', 'h264_videotoolbox', '-b:v', '16M',
+    '-map', '[v]', '-map', '0:a', '-frames:v', String(n), ...venc,
     '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out], {stdio: 'inherit'});
   lap(`composed (${runs.length} runs)`);
 }

@@ -2,15 +2,19 @@
 
 Usage: python3 cut_pauses.py INPUT.mp4 AUDIO.wav START END PROJECT_DIR
          [--db -35] [--min 0.2] [--pad 0.06] [--software]
+         [--encoder libx264|h264_videotoolbox]
 - AUDIO.wav: 16 kHz mono audio of INPUT (from transcribe.py).
 - START/END: the section to keep, in seconds of the original video.
 Finds runs of 20 ms windows quieter than --db (RMS) lasting >= --min seconds,
 keeps --pad seconds of air on each side, then writes:
-  PROJECT_DIR/public/raw.mp4   the section with pauses removed (30 fps, Apple hardware encoder)
+  PROJECT_DIR/public/raw.mp4   the section with pauses removed (30 fps)
   PROJECT_DIR/src/keep.json    kept [start, end] spans, in original seconds
-Needs ffmpeg and numpy. --software uses x264 if the hardware encoder is missing.
+Needs ffmpeg and numpy.
+Encoder: h264_videotoolbox on macOS, libx264 on Linux and other systems.
+--software (or --encoder libx264) forces libx264. The Mac hardware path is unchanged
+when you pass neither flag.
 """
-import argparse, json, os, subprocess, wave
+import argparse, json, os, platform, subprocess, wave
 import numpy as np
 
 ap = argparse.ArgumentParser()
@@ -21,7 +25,13 @@ ap.add_argument("--db", type=float, default=-35)
 ap.add_argument("--min", type=float, default=0.2)
 ap.add_argument("--pad", type=float, default=0.06)
 ap.add_argument("--software", action="store_true")
+ap.add_argument("--encoder", choices=["libx264", "h264_videotoolbox"])
 a = ap.parse_args()
+
+def video_encoder():
+    if a.software or a.encoder == "libx264" or (a.encoder is None and platform.system() != "Darwin"):
+        return ["-c:v", "libx264", "-crf", "17", "-preset", "veryfast"]
+    return ["-c:v", "h264_videotoolbox", "-b:v", "14M"]
 
 w = wave.open(a.audio)
 sr = w.getframerate()
@@ -68,8 +78,7 @@ for i, (ks, ke) in enumerate(keep):
                  f"[0:a]atrim={rs:.3f}:{re_:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st={max(0, d - 0.01):.3f}:d=0.01[a{i}]")
     labels += f"[v{i}][a{i}]"
 fc = ";".join(parts) + f";{labels}concat=n={len(keep)}:v=1:a=1[vc][a];[vc]fps=30[v]"
-venc = (["-c:v", "libx264", "-crf", "17", "-preset", "veryfast"] if a.software
-        else ["-c:v", "h264_videotoolbox", "-b:v", "14M"])
+venc = video_encoder()
 out = os.path.join(a.project, "public", "raw.mp4")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(a.start), "-t", str(a.end - a.start + 0.5), "-i", a.input,
                 "-filter_complex", fc, "-map", "[v]", "-map", "[a]", *venc, "-g", "15",

@@ -1,0 +1,608 @@
+{
+  "fps": 30,
+  "duration": 276.43,
+  "segments": [
+    {
+      "type": "bigNumber",
+      "from": 0.0,
+      "to": 4.6,
+      "still": 3.5,
+      "params": {
+        "label": [
+          "Made in my career",
+          0.4
+        ],
+        "prefix": "$",
+        "value": 750000,
+        "at": 0.25,
+        "underline": 1.3,
+        "chips": [
+          [
+            "Software",
+            2.2
+          ],
+          [
+            "Automations",
+            2.8,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "type": "bigStat",
+      "from": 4.6,
+      "to": 8.8,
+      "still": 7.8,
+      "params": {
+        "value": "1%",
+        "at": 0.3,
+        "lines": [
+          [
+            "better",
+            1.0
+          ],
+          [
+            "every day",
+            1.4
+          ]
+        ],
+        "stairs": 1.5
+      }
+    },
+    {
+      "type": "roadmap",
+      "from": 8.8,
+      "to": 14.2,
+      "still": 13.4,
+      "params": {
+        "title": [
+          "Your roadmap",
+          0.2
+        ],
+        "road": 0.4,
+        "progress": [
+          1.6,
+          2.2
+        ],
+        "stops": [
+          [
+            "Start",
+            0.5
+          ],
+          [
+            "Tools",
+            1.1
+          ],
+          [
+            "Automations",
+            1.6
+          ]
+        ],
+        "goal": [
+          "First client",
+          4.2
+        ]
+      }
+    },
+    {
+      "type": "bars",
+      "from": 14.2,
+      "to": 18.4,
+      "still": 17.6,
+      "params": {
+        "title": [
+          "Your first client pays",
+          0.15
+        ],
+        "axis": 0.25,
+        "bars": [
+          [
+            "$5K",
+            120,
+            0.7
+          ],
+          [
+            "$10K",
+            240,
+            1.2
+          ],
+          [
+            "$15K",
+            360,
+            1.8,
+            true
+          ]
+        ],
+        "note": [
+          "per job",
+          2.4
+        ]
+      }
+    },
+    {
+      "type": "list",
+      "from": 18.4,
+      "to": 22.4,
+      "still": 21.6,
+      "params": {
+        "title": [
+          "The tools",
+          0.2
+        ],
+        "items": [
+          [
+            "Grok",
+            0.8
+          ],
+          [
+            "Claude",
+            1.5,
+            true
+          ],
+          [
+            "ChatGPT",
+            2.3
+          ]
+        ]
+      }
+    },
+    {
+      "type": "steps",
+      "from": 22.4,
+      "to": 27.2,
+      "still": 26.4,
+      "params": {
+        "title": [
+          "Level up",
+          0.15
+        ],
+        "items": [
+          [
+            "Know the tools",
+            0.4
+          ],
+          [
+            "Use the tools",
+            1.2
+          ],
+          [
+            "Make it a superpower",
+            2.2
+          ],
+          [
+            "Learn the connectors",
+            3.2
+          ]
+        ]
+      }
+    },
+    {
+      "type": "flow",
+      "from": 27.2,
+      "to": 32.85,
+      "still": 32.36,
+      "params": {}
+    },
+    {
+      "type": "numberedSteps",
+      "from": 32.85,
+      "to": 36.4,
+      "still": 35.89,
+      "params": {}
+    },
+    {
+      "type": "countUp",
+      "from": 36.4,
+      "to": 39.6,
+      "still": 39.12,
+      "params": {}
+    },
+    {
+      "type": "screenRec",
+      "from": 39.6,
+      "to": 44.45,
+      "still": 43.96,
+      "params": {}
+    },
+    {
+      "type": "onCamera",
+      "from": 44.45,
+      "to": 47.25,
+      "still": 46.21,
+      "params": {}
+    },
+    {
+      "type": "slider",
+      "from": 47.25,
+      "to": 50.8,
+      "still": 50.29,
+      "params": {}
+    },
+    {
+      "type": "funnel",
+      "from": 50.8,
+      "to": 54.5,
+      "still": 54.0,
+      "params": {}
+    },
+    {
+      "type": "shapes",
+      "from": 54.5,
+      "to": 57.3,
+      "still": 56.42,
+      "params": {}
+    },
+    {
+      "type": "orgChart",
+      "from": 57.3,
+      "to": 61.3,
+      "still": 60.82,
+      "params": {}
+    },
+    {
+      "type": "faceCorner",
+      "from": 61.3,
+      "to": 65.1,
+      "still": 64.62,
+      "params": {}
+    },
+    {
+      "type": "faceMoves",
+      "from": 65.1,
+      "to": 74.6,
+      "still": 74.1,
+      "params": {}
+    },
+    {
+      "type": "trigger",
+      "from": 74.6,
+      "to": 78.85,
+      "still": 78.36,
+      "params": {}
+    },
+    {
+      "type": "ifElse",
+      "from": 78.85,
+      "to": 83.9,
+      "still": 83.41,
+      "params": {}
+    },
+    {
+      "type": "loop",
+      "from": 83.9,
+      "to": 94.1,
+      "still": 93.62,
+      "params": {}
+    },
+    {
+      "type": "webhook",
+      "from": 94.1,
+      "to": 97.95,
+      "still": 97.46,
+      "params": {}
+    },
+    {
+      "type": "schedule",
+      "from": 97.95,
+      "to": 102.4,
+      "still": 101.91,
+      "params": {}
+    },
+    {
+      "type": "queue",
+      "from": 102.4,
+      "to": 107.75,
+      "still": 103.84,
+      "params": {}
+    },
+    {
+      "type": "parallel",
+      "from": 107.75,
+      "to": 112.6,
+      "still": 112.11,
+      "params": {}
+    },
+    {
+      "type": "retry",
+      "from": 112.6,
+      "to": 117.4,
+      "still": 116.92,
+      "params": {}
+    },
+    {
+      "type": "humanLoop",
+      "from": 117.4,
+      "to": 122.25,
+      "still": 121.76,
+      "params": {}
+    },
+    {
+      "type": "hub",
+      "from": 122.25,
+      "to": 126.9,
+      "still": 126.41,
+      "params": {}
+    },
+    {
+      "type": "barChart",
+      "from": 126.9,
+      "to": 129.7,
+      "still": 129.06,
+      "params": {}
+    },
+    {
+      "type": "lineChart",
+      "from": 129.7,
+      "to": 133.35,
+      "still": 132.86,
+      "params": {}
+    },
+    {
+      "type": "donut",
+      "from": 133.35,
+      "to": 136.65,
+      "still": 136.15,
+      "params": {}
+    },
+    {
+      "type": "compare",
+      "from": 136.65,
+      "to": 140.4,
+      "still": 139.89,
+      "params": {}
+    },
+    {
+      "type": "kpi",
+      "from": 140.4,
+      "to": 144.0,
+      "still": 143.52,
+      "params": {}
+    },
+    {
+      "type": "progress",
+      "from": 144.0,
+      "to": 147.35,
+      "still": 146.84,
+      "params": {}
+    },
+    {
+      "type": "timeline",
+      "from": 147.35,
+      "to": 150.95,
+      "still": 150.03,
+      "params": {}
+    },
+    {
+      "type": "week",
+      "from": 150.95,
+      "to": 154.45,
+      "still": 153.95,
+      "params": {}
+    },
+    {
+      "type": "leaderboard",
+      "from": 154.45,
+      "to": 157.25,
+      "still": 156.61,
+      "params": {}
+    },
+    {
+      "type": "moneySaved",
+      "from": 157.25,
+      "to": 160.7,
+      "still": 160.21,
+      "params": {}
+    },
+    {
+      "type": "balance",
+      "from": 160.7,
+      "to": 164.95,
+      "still": 164.46,
+      "params": {}
+    },
+    {
+      "type": "lever",
+      "from": 164.95,
+      "to": 169.1,
+      "still": 168.59,
+      "params": {}
+    },
+    {
+      "type": "iceberg",
+      "from": 169.1,
+      "to": 173.2,
+      "still": 172.7,
+      "params": {}
+    },
+    {
+      "type": "leakyBucket",
+      "from": 173.2,
+      "to": 178.4,
+      "still": 177.68,
+      "params": {}
+    },
+    {
+      "type": "stairs",
+      "from": 178.4,
+      "to": 183.55,
+      "still": 183.04,
+      "params": {}
+    },
+    {
+      "type": "routeMap",
+      "from": 183.55,
+      "to": 187.75,
+      "still": 187.27,
+      "params": {}
+    },
+    {
+      "type": "puzzle",
+      "from": 187.75,
+      "to": 192.25,
+      "still": 191.75,
+      "params": {}
+    },
+    {
+      "type": "magnet",
+      "from": 192.25,
+      "to": 196.55,
+      "still": 196.05,
+      "params": {}
+    },
+    {
+      "type": "rocket",
+      "from": 196.55,
+      "to": 201.15,
+      "still": 199.95,
+      "params": {}
+    },
+    {
+      "type": "lightbulb",
+      "from": 201.15,
+      "to": 205.1,
+      "still": 204.59,
+      "params": {}
+    },
+    {
+      "type": "introTitle",
+      "from": 205.1,
+      "to": 207.9,
+      "still": 207.1,
+      "params": {}
+    },
+    {
+      "type": "chapterTitle",
+      "from": 207.9,
+      "to": 211.2,
+      "still": 210.7,
+      "params": {}
+    },
+    {
+      "type": "checklist",
+      "from": 211.2,
+      "to": 215.55,
+      "still": 215.04,
+      "params": {}
+    },
+    {
+      "type": "prosCons",
+      "from": 215.55,
+      "to": 219.0,
+      "still": 218.51,
+      "params": {}
+    },
+    {
+      "type": "mythFact",
+      "from": 219.0,
+      "to": 222.65,
+      "still": 222.16,
+      "params": {}
+    },
+    {
+      "type": "quote",
+      "from": 222.65,
+      "to": 225.45,
+      "still": 224.89,
+      "params": {}
+    },
+    {
+      "type": "proTip",
+      "from": 225.45,
+      "to": 228.25,
+      "still": 227.17,
+      "params": {}
+    },
+    {
+      "type": "mistake",
+      "from": 228.25,
+      "to": 231.45,
+      "still": 230.97,
+      "params": {}
+    },
+    {
+      "type": "joinCta",
+      "from": 231.45,
+      "to": 235.1,
+      "still": 234.61,
+      "params": {}
+    },
+    {
+      "type": "endScreen",
+      "from": 235.1,
+      "to": 237.9,
+      "still": 237.3,
+      "params": {}
+    },
+    {
+      "type": "aiChat",
+      "from": 237.9,
+      "to": 241.75,
+      "still": 241.26,
+      "params": {}
+    },
+    {
+      "type": "promptBox",
+      "from": 241.75,
+      "to": 245.65,
+      "still": 245.15,
+      "params": {}
+    },
+    {
+      "type": "codeEditor",
+      "from": 245.65,
+      "to": 249.1,
+      "still": 248.61,
+      "params": {}
+    },
+    {
+      "type": "inbox",
+      "from": 249.1,
+      "to": 253.65,
+      "still": 253.14,
+      "params": {}
+    },
+    {
+      "type": "phoneAlerts",
+      "from": 253.65,
+      "to": 256.6,
+      "still": 256.09,
+      "params": {}
+    },
+    {
+      "type": "sheet",
+      "from": 256.6,
+      "to": 260.95,
+      "still": 260.44,
+      "params": {}
+    },
+    {
+      "type": "dragDrop",
+      "from": 260.95,
+      "to": 265.0,
+      "still": 264.51,
+      "params": {}
+    },
+    {
+      "type": "tidyDesk",
+      "from": 265.0,
+      "to": 268.78,
+      "still": 268.28,
+      "params": {}
+    },
+    {
+      "type": "formToCrm",
+      "from": 268.78,
+      "to": 272.78,
+      "still": 272.3,
+      "params": {}
+    },
+    {
+      "type": "callouts",
+      "from": 272.78,
+      "to": 276.43,
+      "still": 275.94,
+      "params": {}
+    }
+  ]
+}

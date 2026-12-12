@@ -24,14 +24,14 @@ export const durationOf = (keep: number[][]) => keep.reduce((n, [s, e]) => n + e
 
 // Where the face box is at original time t. graphic = a graphic fills the rest of the screen.
 export const makeCamAt = (cam: [number, string][]) => {
-  const list = cam.map(([at, name]) => [at, BOXES[name]] as [number, Box]);
+  const list = cam.map(([at, name]) => [at, name, BOXES[name]] as [number, string, Box]);
   return (t: number) => {
     let i = 0;
     while (i < list.length - 1 && t >= list[i + 1][0]) i++;
-    const [start, cur] = list[i];
-    const prev = i > 0 ? list[i - 1][1] : cur;
+    const [start, layout, cur] = list[i];
+    const prev = i > 0 ? list[i - 1][2] : cur;
     const p = interpolate(t, [start, start + CAM_MOVE], [0, 1], {...clamp, easing: io});
     const m = (key: keyof Box) => prev[key] + (cur[key] - prev[key]) * p;
-    return {box: {x: m('x'), y: m('y'), w: m('w'), h: m('h'), r: m('r'), b: m('b')} as Box, graphic: cur !== BOXES.full || p < 1};
+    return {box: {x: m('x'), y: m('y'), w: m('w'), h: m('h'), r: m('r'), b: m('b')} as Box, graphic: cur !== BOXES.full || p < 1, layout};
   };
 };

@@ -42,5 +42,9 @@ Group cards under `<h2>Section</h2>`. IDs inside a card must be unique on the pa
 ## Classes (colors come from these)
 Fills: `sb` background, `bx` white card + thin gray border, `ab` blue, `tn` light blue, `tr` light gray. Strokes: `ln` black, `la` blue, `lo` white. Text: `t` black, `tm` gray, `to` white (on blue). `fo` white shape on blue. Add `ink` to shapes. Page buttons let you switch color/drawing style/background/sound; his defaults are blue / clean / white / off.
 
+## Remotion scenes
+
+Each card above is a scene type in `assets/remotion-template/src/Intro.tsx` (`SCENE_TYPES`). Names, params, and a one-line `plan.json` example are in `references/scene-catalog.md`. The six original intro scenes (`bigNumber`, `bigStat`, `roadmap`, `bars`, `list`, `steps`) stay as they are; the sample cards that share an idea use their own names (`countUp`, `routeMap`, `barChart`, `numberedSteps`).
+
 ## Checks before sharing
 Parse every card as XML, check `data-k` is valid JSON, check no duplicate IDs, and estimate text widths so nothing leaves the 1600×900 frame.

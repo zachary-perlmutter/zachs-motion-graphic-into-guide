@@ -3,7 +3,9 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "node render.mjs out/video.mp4 --stills out/stills"
+    "render": "node render.mjs out/video.mp4 --stills out/stills",
+    "gallery": "node render-gallery.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@remotion/cli": "4.0.549",

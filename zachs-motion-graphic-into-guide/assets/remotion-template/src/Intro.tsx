@@ -4,6 +4,7 @@ import {loadFont} from '@remotion/google-fonts/Inter';
 import KEEP from './keep.json';
 import PLAN from './plan.json';
 import {makeToSrc, durationOf, makeCamAt, Box} from './timing';
+import {LIBRARY_TYPES} from './motion/library';
 
 // Everything this video shows comes from plan.json (times in ORIGINAL-video seconds).
 // This file is the template set; only edit it to add a new scene type.
@@ -56,7 +57,7 @@ const roundRect = ({x, y, w, h, r}: Box) =>
 
 // ---------- scene templates (plan.json "type") ----------
 /* eslint-disable @typescript-eslint/no-explicit-any */
-type S = React.FC<{t: number; p: any}>;
+type S = React.FC<{t: number; p: any; face?: string; embed?: boolean}> & {overlay?: boolean; standalone?: boolean};
 
 const bigNumber: S = ({t, p}) => {
   const v = Math.round(p.value * k(t, p.at, 1.0, Easing.out(Easing.cubic)));
@@ -171,7 +172,7 @@ const steps: S = ({t, p}) => {
   );
 };
 
-const SCENE_TYPES: Record<string, S> = {bigNumber, bigStat, roadmap, bars, list, steps};
+export const SCENE_TYPES: Record<string, S> = {bigNumber, bigStat, roadmap, bars, list, steps, ...(LIBRARY_TYPES as Record<string, S>)};
 
 // ---------- overlays on top of your face ----------
 const NameTag: React.FC<{t: number; p: any}> = ({t, p}) => (
@@ -193,8 +194,11 @@ const OVERLAY_TYPES: Record<string, React.FC<{t: number; p: any}>> = {name: Name
 // layer="graphics": no face video; the face box is a see-through hole. compose.py fills it with ffmpeg.
 export const Intro: React.FC<{layer?: 'all' | 'graphics'}> = ({layer = 'all'}) => {
   const t = toSrc(useCurrentFrame() / FPS);
-  const {box: b, graphic} = camAt(t);
+  const {box: b, graphic, layout} = camAt(t);
   const hole = `path(evenodd, "M0 0 H1920 V1080 H0 Z ${roundRect(b)}")`;
+  const active = (PLAN.scenes as any[]).filter((s) => t >= s.from && t < s.to);
+  const graphicScenes = active.filter((s) => !SCENE_TYPES[s.type]?.overlay);
+  const overlayScenes = active.filter((s) => SCENE_TYPES[s.type]?.overlay);
   return (
     <AbsoluteFill style={{background: layer === 'all' ? '#000' : 'transparent', fontFamily}}>
       <div style={{position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, borderRadius: b.r, overflow: 'hidden',
@@ -203,12 +207,16 @@ export const Intro: React.FC<{layer?: 'all' | 'graphics'}> = ({layer = 'all'}) =
       </div>
       {graphic && (
         <svg viewBox="0 0 1600 900" style={{position: 'absolute', inset: 0, width: 1920, height: 1080, clipPath: hole}}>
-          {(PLAN.scenes as any[]).filter((s) => t >= s.from && t < s.to).map((s) => {
+          {graphicScenes.map((s) => {
             const Scene = SCENE_TYPES[s.type];
-            return <Scene key={s.from} t={t} p={s} />;
+            return <Scene key={s.type + s.from} t={t} p={s} face={layout} embed={!!Scene.standalone} />;
           })}
         </svg>
       )}
+      {overlayScenes.map((s) => {
+        const Scene = SCENE_TYPES[s.type];
+        return <Scene key={s.type + s.from} t={t} p={s} face={layout} />;
+      })}
       {b.b > 0 && <div style={{position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, borderRadius: b.r,
         boxSizing: 'border-box', border: `${b.b}px solid #fff`}} />}
       {(PLAN.overlays as any[]).filter((o) => t >= o.at && t < o.to).map((o) => {
