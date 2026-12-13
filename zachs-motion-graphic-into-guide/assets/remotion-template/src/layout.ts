@@ -36,6 +36,19 @@ export function listWidth(label: string) {
   return Math.min(LIST_SAFE_RIGHT - 100, Math.max(520, label.length * 30 + 160));
 }
 
+// Inter at 800 weight is wider than the font size. 0.64em per character
+// stays inside the box for the labels these scenes actually draw.
+export function fittedFont(label: string, font: number, maxWidth: number, min = 18) {
+  let size = font;
+  const text = label || '';
+  while (size > min && text.length * size * 0.64 > maxWidth) size -= 1;
+  return size;
+}
+
+export function chipWidth(label: string, font = 46) {
+  return Math.ceil(label.length * font * 0.7) + 96;
+}
+
 export function stepRows(count: number): StepRow[] {
   if (count <= 4) {
     return Array.from({length: count}, (_, i) => ({

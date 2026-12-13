@@ -14,6 +14,7 @@ Every card in `assets/motion-samples.html` has a scene type you can drop into `s
 - `faceCorner` and `onCamera` / `proTip` draw a gray stand-in for the camera in the gallery. In a real edit the stand-in is hidden and the footage shows through. `onCamera` and `proTip` are overlays: they render on top of a full-screen face (`cam` layout `full`). Other scenes render only while the face is in `corner` or `right`, same as the original intro scenes.
 - `faceMoves` is the sample of a moving face box. It does not drive the real camera. Move the real box with `cam` in the plan, and use the other scenes for the graphics.
 - Sound effects from the HTML sample are not rendered. They stay off.
+- A label stays inside its box. Chips and hub nodes grow to the words. Words in bars, panels, and badges shrink until they fit. Nothing draws off the 1600×900 frame. `node check-labels.mjs` in `assets/remotion-template` loads all 67 scene types with a long label and fails if any word is clipped.
 - Gallery stills (full 1600×900, no face crop) live in `assets/remotion-template/gallery-stills/`. The `Gallery` composition plays every scene in order, including the six original ones.
 
 Style notes vs the HTML sample: window traffic lights are neutral grays (no extra colors), the screen-recording drop shadow is gone, the code editor is Inter (not a monospace font) on `#0b0b0b`, and track gray `.tr` is the sample's 14% ink mix `#dddddd`.
@@ -481,7 +482,7 @@ Beats: 18 (first `up` at 0.00s, last `pop` at 3.90s).
 
 ### `hub` — Hub and spoke
 
-One AI in the middle talks to all your apps. About 4.7s. Face: corner, auto-scaled to clear the face.
+One AI in the middle talks to all your apps. Each node box grows so its label fits. About 4.7s. Face: corner, auto-scaled to clear the face.
 
 Text slots:
 
@@ -759,7 +760,8 @@ Text slots:
 - 0. 'Small push, big result' (title)
 - 1. 'Work' (text)
 - 2. 'Small push' (text)
-- 3. '10x output' (text)
+
+The blue weight grows to fit its word. The old "10x output" pill is gone (it showed up as a washed-out leftover).
 
 Beats: 10 (first `up` at 0.00s, last `pop` at 3.20s).
 
@@ -769,7 +771,7 @@ Beats: 10 (first `up` at 0.00s, last `pop` at 3.20s).
 
 ### `iceberg` — Iceberg
 
-People see a little. Most of the work is under the water. About 4.1s. Face: corner, auto-scaled to clear the face.
+People see a little. Most of the work is under the water. The white tip sits above the waterline, with a dark outline, and the hidden part is below. About 4.1s. Face: corner, auto-scaled to clear the face.
 
 Text slots:
 
@@ -806,7 +808,7 @@ Beats: 18 (first `up` at 0.00s, last `pop` at 3.90s).
 
 ### `stairs` — Stairs
 
-Each step is a level of automation. Climb one at a time. About 5.2s. Face: corner, auto-scaled to clear the face.
+Each step is a level of automation. Climb one at a time. The word inside a step shrinks so it stays inside the bar. About 5.2s. Face: corner, auto-scaled to clear the face.
 
 Text slots:
 
@@ -1073,6 +1075,8 @@ Beats: 7 (first `up` at 0.00s, last `pop` at 2.70s).
 ```
 
 ### `endScreen` — End screen
+
+**Do not use unless Zach asks.** He has no YouTube end screens set up, so this card should not be placed at the end of a video on its own. The component stays in the library so it can come back later. It is not part of any default end-of-video template.
 
 Two next videos and a subscribe circle. About 2.8s. Face: corner, auto-scaled to clear the face.
 

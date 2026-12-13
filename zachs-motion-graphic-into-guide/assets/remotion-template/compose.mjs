@@ -98,28 +98,22 @@ function ffmpeg(args) {
   execFileSync('ffmpeg', ['-hide_banner', '-v', 'error', '-y', ...args], {stdio: 'inherit'});
 }
 
-// Trim [start, end) to an exact frame count. Seek to the previous keyframe first;
-// if that piece is short or long, decode from the start of the file.
+// Trim [start, end) to an exact frame count. Video only: the joined file takes
+// its audio from the source in one piece, so slice boundaries cannot drop sound.
+// Seek to the previous keyframe first; if the count is wrong, decode from the start.
 export function extractExact({src, start, end, fps, dest, venc, videoFilters = []}) {
   const count = end - start;
-  const audio = hasAudio(src);
+  const seconds = (count / fps).toFixed(6);
   const attempts = [...new Set([start - (start % GOP), 0])];
   let last = -1;
   for (const seek of attempts) {
     const localStart = start - seek;
     const localEnd = end - seek;
-    const vf = [`trim=start_frame=${localStart}:end_frame=${localEnd}`, 'setpts=PTS-STARTPTS', ...videoFilters, `fps=${fps}`, 'setsar=1', 'format=yuv420p'].join(',');
-    // -ss before -i resets timestamps to 0, so audio trim is relative to the seek.
-    const a0 = ((start - seek) / fps).toFixed(6);
-    const a1 = ((end - seek) / fps).toFixed(6);
+    const vf = [`trim=start_frame=${localStart}:end_frame=${localEnd}`, `setpts=N/(${fps}*TB)`, ...videoFilters, `fps=${fps}`, 'setsar=1', 'format=yuv420p'].join(',');
     const args = [];
     if (seek > 0) args.push('-ss', (seek / fps).toFixed(6));
-    args.push('-i', src, '-vf', vf, '-frames:v', String(count));
-    if (audio) {
-      args.push('-af', `atrim=start=${a0}:end=${a1},asetpts=PTS-STARTPTS,aresample=48000`,
-        '-c:a', 'aac', '-b:a', '192k', '-ar', '48000');
-    } else args.push('-an');
-    args.push(...venc, '-pix_fmt', 'yuv420p', dest);
+    args.push('-i', src, '-an', '-vf', vf, '-frames:v', String(count), '-t', seconds);
+    args.push(...venc, '-pix_fmt', 'yuv420p', '-r', String(fps), '-video_track_timescale', '90000', dest);
     ffmpeg(args);
     last = packetCount(dest);
     if (last === count) return;
@@ -131,15 +125,12 @@ export function overlayExact({face, gfx, faceStart, faceEnd, gfxStart, gfxEnd, f
   const count = faceEnd - faceStart;
   const faceVf = [`trim=start_frame=${faceStart}:end_frame=${faceEnd}`, 'setpts=PTS-STARTPTS', fit, 'setsar=1'].filter(Boolean).join(',');
   const gfxVf = `trim=start_frame=${gfxStart}:end_frame=${gfxEnd},setpts=PTS-STARTPTS,setsar=1`;
-  const audio = hasAudio(face);
-  const fc = `[0:v]${faceVf}[face];[1:v]${gfxVf}[gfx];[face][gfx]overlay=format=auto,format=yuv420p[v]` +
-    (audio ? `;[0:a]atrim=start=${(faceStart / fps).toFixed(6)}:end=${(faceEnd / fps).toFixed(6)},asetpts=PTS-STARTPTS,aresample=48000[a]` : '');
+  const seconds = (count / fps).toFixed(6);
+  const fc = `[0:v]${faceVf}[face];[1:v]${gfxVf}[gfx];[face][gfx]overlay=format=auto,format=yuv420p,setpts=N/(${fps}*TB)[v]`;
   const fcFile = dest + '.txt';
   fs.writeFileSync(fcFile, fc);
-  const args = ['-i', face, '-i', gfx, '-filter_complex_script', fcFile, '-map', '[v]'];
-  if (audio) args.push('-map', '[a]', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000');
-  else args.push('-an');
-  args.push('-frames:v', String(count), ...venc, '-pix_fmt', 'yuv420p', dest);
+  const args = ['-i', face, '-i', gfx, '-an', '-filter_complex_script', fcFile, '-map', '[v]'];
+  args.push('-frames:v', String(count), '-t', seconds, ...venc, '-pix_fmt', 'yuv420p', '-r', String(fps), '-video_track_timescale', '90000', dest);
   try {
     ffmpeg(args);
   } catch (err) {
@@ -154,15 +145,61 @@ export function overlayExact({face, gfx, faceStart, faceEnd, gfxStart, gfxEnd, f
   if (got !== count) throw new Error(`overlay ${faceStart}-${faceEnd} has ${got} frames, wanted ${count}`);
 }
 
-export function concatPieces(files, dest) {
-  if (files.length === 1) {
-    fs.copyFileSync(files[0], dest);
+function quoteConcat(file) {
+  return `'${file.replace(/'/g, "'\\''")}'`;
+}
+
+// parts: {file, frames, fps}. Pieces are video-only and already an exact frame count,
+// so a plain concat keeps the full length. Audio is added afterwards from the source.
+export function concatPieces(parts, dest) {
+  if (parts.length === 1) {
+    fs.copyFileSync(parts[0].file, dest);
     return;
   }
   const list = dest + '.concat.txt';
-  fs.writeFileSync(list, files.map((f) => `file '${f.replace(/'/g, "'\\''")}'`).join('\n') + '\n');
+  fs.writeFileSync(list, parts.map((p) => `file ${quoteConcat(p.file)}`).join('\n') + '\n');
   ffmpeg(['-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', dest]);
   fs.rmSync(list, {force: true});
+}
+
+// One audio track from the source, the same length as the picture.
+export function muxSourceAudio({video, raw, frames, fps, dest}) {
+  if (!hasAudio(raw)) throw new Error(`source has no audio: ${raw}`);
+  const seconds = (frames / fps).toFixed(6);
+  const tmp = dest + '.mux.mp4';
+  ffmpeg([
+    '-i', video, '-i', raw,
+    '-map', '0:v:0', '-map', '1:a:0',
+    '-c:v', 'copy',
+    '-af', `atrim=start=0:end=${seconds},asetpts=PTS-STARTPTS,apad=whole_dur=${seconds},aresample=48000`,
+    '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
+    '-t', seconds,
+    '-movflags', '+faststart',
+    tmp,
+  ]);
+  fs.renameSync(tmp, dest);
+}
+
+function streamDuration(file, selector) {
+  const out = execFileSync('ffprobe', [
+    '-v', 'error', '-select_streams', selector, '-show_entries', 'stream=duration', '-of', 'csv=p=0', file,
+  ], {encoding: 'utf8'}).trim().split('\n')[0];
+  const n = Number(out);
+  return Number.isFinite(n) ? n : null;
+}
+
+export function assertLength(file, frames, fps) {
+  const v = packetCount(file);
+  const expect = frames / fps;
+  const vDur = streamDuration(file, 'v:0');
+  const aDur = streamDuration(file, 'a:0');
+  const problems = [];
+  if (v !== frames) problems.push(`video has ${v} frames, wanted ${frames}`);
+  if (vDur == null || Math.abs(vDur - expect) > 2 / fps) problems.push(`video duration ${vDur}s, wanted ${expect.toFixed(3)}s`);
+  if (aDur == null) problems.push('no audio from the source');
+  else if (aDur < expect - 0.25) problems.push(`audio duration ${aDur.toFixed(3)}s, wanted ${expect.toFixed(3)}s`);
+  if (problems.length) throw new Error(`length check failed: ${problems.join('; ')}`);
+  console.log(`length ok ${frames} frames, video ${vDur.toFixed(3)}s, audio ${aDur.toFixed(3)}s`);
 }
 
 function loudnormJson(stderr) {

@@ -5,7 +5,7 @@ import KEEP from './keep.json';
 import PLAN from './plan.json';
 import {makeToSrc, durationOf, makeCamAt, Box} from './timing';
 import {LIBRARY_TYPES} from './motion/library';
-import {listRows, listWidth, stepRows, roadStops} from './layout';
+import {listRows, listWidth, stepRows, roadStops, fittedFont, chipWidth} from './layout';
 
 // Everything this video shows comes from plan.json (times in ORIGINAL-video seconds).
 // This file is the template set; only edit it to add a new scene type.
@@ -49,7 +49,7 @@ const T: React.FC<{x: number; y: number; s: number; w?: number; c?: string; a?: 
     <text x={x} y={y} fontSize={s} fontWeight={w} fill={c} textAnchor={a} fontFamily={fontFamily}>{children}</text>
   );
 const Title: React.FC<{t: number; v?: [string, number]}> = ({t, v}) =>
-  v ? <Up t={t} at={v[1]}><T x={110} y={155} s={66} w={800}>{v[0]}</T></Up> : null;
+  v ? <Up t={t} at={v[1]}><T x={110} y={155} s={fittedFont(v[0], 66, 1470)} w={800}>{v[0]}</T></Up> : null;
 
 // ---------- face box (see timing.ts) ----------
 const roundRect = ({x, y, w, h, r}: Box) =>
@@ -69,7 +69,7 @@ const bigNumber: S = ({t, p}) => {
       <Show t={t} at={p.at}><T x={140} y={430} s={210} w={800}>{(p.prefix || '') + v.toLocaleString('en-US') + (p.suffix || '')}</T></Show>
       {p.underline && <Draw t={t} at={p.underline} d="M150 485 Q600 520 1100 478" color={A} w={14} />}
       {(p.chips || []).map(([label, at, blue]: [string, number, boolean?]) => {
-        const w = label.length * 26 + 100, cx = x;
+        const w = chipWidth(label), cx = x;
         x += w + 30;
         return (
           <Pop key={label} t={t} at={at}>
@@ -86,7 +86,7 @@ const bigStat: S = ({t, p}) => (
   <>
     <Pop t={t} at={p.at}><T x={140} y={470} s={300} w={800} c={A}>{p.value}</T></Pop>
     {(p.lines || []).map(([line, at]: [string, number], i: number) => (
-      <Up key={line} t={t} at={at}><T x={620} y={380 + i * 110} s={96} w={800}>{line}</T></Up>
+      <Up key={line} t={t} at={at}><T x={620} y={380 + i * 110} s={fittedFont(line, 96, 940)} w={800}>{line}</T></Up>
     ))}
     {p.stairs && <Draw t={t} at={p.stairs} dur={1.4} color={A} w={10}
       d="M140 820 H260 V790 H380 V760 H500 V730 H620 V700 H740 V670 H860 V640 H980 V610 H1080" />}
@@ -104,7 +104,7 @@ const roadmap: S = ({t, p}) => {
     {(p.stops || []).map(([label, at]: [string, number], i: number) => (
       <Pop key={label + i} t={t} at={at}>
         <circle cx={stops[i].x} cy={stops[i].y} r={30} fill="#fff" stroke={MUT} strokeWidth={4} />
-        <T x={stops[i].labelX} y={stops[i].labelY} s={44} a={stops[i].anchor}>{label}</T>
+        <T x={stops[i].labelX} y={stops[i].labelY} s={fittedFont(label, 44, stops[i].anchor === 'middle' ? Math.min(stops[i].labelX - 20, 1560 - stops[i].labelX) * 2 : stops[i].anchor === 'end' ? stops[i].labelX - 20 : 1560 - stops[i].labelX)} a={stops[i].anchor}>{label}</T>
       </Pop>
     ))}
     {p.goal && (
@@ -112,7 +112,7 @@ const roadmap: S = ({t, p}) => {
         <path d="M1300 300 V170" stroke={INK} strokeWidth={6} strokeLinecap="round" />
         <path d="M1300 170 H1400 L1375 200 L1400 230 H1300 Z" fill={A} />
         <circle cx={1300} cy={300} r={30} fill={A} />
-        <T x={1272} y={215} s={44} a="end">{p.goal[0]}</T>
+        <T x={1272} y={215} s={fittedFont(p.goal[0], 44, 1240)} a="end">{p.goal[0]}</T>
       </Pop>
     )}
   </>
@@ -132,7 +132,7 @@ const bars: S = ({t, p}) => {
         return (
           <g key={label}>
             <Grow t={t} at={at}><path d={topRounded(x, 760 - h, 200, 760)} fill={blue ? A : TR} /></Grow>
-            <Show t={t} at={at + 0.2}><T x={x + 100} y={760 - h - 30} s={58} w={800} a="middle">{label}</T></Show>
+            <Show t={t} at={at + 0.2}><T x={x + 100} y={760 - h - 30} s={fittedFont(label, 58, Math.min(x + 100 - 16, 1584 - (x + 100)) * 2)} w={800} a="middle">{label}</T></Show>
           </g>
         );
       })}
@@ -150,11 +150,12 @@ const list: S = ({t, p}) => {
       {items.map(([name, at, blue], i) => {
         const row = rows[i];
         const w = listWidth(name);
+        const font = fittedFont(name, row.font, w - 150);
         return (
           <Pop key={name + i} t={t} at={at}>
             <rect x={100} y={row.y} width={w} height={row.h} rx={28} fill={blue ? A : '#fff'} stroke={blue ? A : MUT} strokeWidth={3} />
             <circle cx={165} cy={row.cy} r={row.r} fill={blue ? '#fff' : A} />
-            <T x={205} y={row.textY} s={row.font} c={blue ? '#fff' : INK}>{name}</T>
+            <T x={205} y={row.textY} s={font} c={blue ? '#fff' : INK}>{name}</T>
           </Pop>
         );
       })}
@@ -181,7 +182,7 @@ const steps: S = ({t, p}) => {
               <circle cx={150} cy={row.cy} r={row.r} fill={A} />
               <T x={150} y={row.numY} s={row.font} w={800} c="#fff" a="middle">{i + 1}</T>
             </Pop>
-            <Up t={t} at={at + 0.1}><T x={235} y={row.labelY} s={row.labelFont} w={600}>{label}</T></Up>
+            <Up t={t} at={at + 0.1}><T x={235} y={row.labelY} s={fittedFont(label, row.labelFont, 1320)} w={600}>{label}</T></Up>
           </g>
         );
       })}

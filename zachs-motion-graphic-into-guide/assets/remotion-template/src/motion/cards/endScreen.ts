@@ -2,6 +2,7 @@ import type {CardDef} from '../types';
 
 const card = {
   "type": "endScreen",
+  "hold": true,
   "name": "End screen",
   "look": "Two next videos and a subscribe circle.",
   "section": "Video parts",

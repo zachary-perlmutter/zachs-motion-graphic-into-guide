@@ -36,3 +36,5 @@ Use the 4-command fast path in the workflow file (~30 s of computer time for a 5
 - Keep his video private: run transcription and rendering on his Mac; do not upload his footage without asking.
 - Ask before installing tools or spending credits.
 - Say what you could not check (e.g. "I haven't watched it play").
+- Do not put the end screen (`endScreen`) in a video unless Zach asks. He has no YouTube end screens set up. The scene stays in the library.
+- No label may spill out of its box. Node boxes grow to the words. Words inside bars shrink to fit. `node check-labels.mjs` in the Remotion project fails if any of the 67 scenes clips a long label.

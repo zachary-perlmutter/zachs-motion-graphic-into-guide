@@ -2,6 +2,7 @@ import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'reac
 import {continueRender, delayRender} from 'remotion';
 import {loadFont} from '@remotion/google-fonts/Inter';
 import type {CardDef, SceneComp, SceneProps} from './types';
+import {containLabels} from './contain-labels';
 
 const {fontFamily, waitUntilDone} = loadFont('normal', {weights: ['400', '600', '700', '800'], subsets: ['latin']});
 
@@ -217,6 +218,7 @@ export const CardView: React.FC<SceneProps & {card: CardDef}> = ({card, t, p, fa
         finish();
         return;
       }
+      containLabels(ref.current);
       fitText(ref.current);
       setup(ref.current);
       if (liveRef.current) hidePlaceholders(ref.current);
@@ -236,6 +238,7 @@ export const CardView: React.FC<SceneProps & {card: CardDef}> = ({card, t, p, fa
     if (!node || !ready.current) return;
     const first = node.querySelector('[data-a]');
     if (first && first.getAnimations().length === 0) {
+      containLabels(node);
       fitText(node);
       setup(node);
       if (live) hidePlaceholders(node);
@@ -246,7 +249,7 @@ export const CardView: React.FC<SceneProps & {card: CardDef}> = ({card, t, p, fa
   const g = <g ref={ref} transform={transform} style={{fontFamily}} dangerouslySetInnerHTML={{__html: html}} />;
   if (embed) return g;
   return (
-    <svg viewBox="0 0 1600 900" style={{position: 'absolute', inset: 0, width: '100%', height: '100%', background: '#fff'}}>
+    <svg viewBox="0 0 1600 900" style={{position: 'absolute', inset: 0, width: '100%', height: '100%', background: card.overlay ? 'transparent' : '#fff'}}>
       {g}
     </svg>
   );

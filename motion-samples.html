@@ -53,7 +53,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-
 .tn{fill:color-mix(in srgb,var(--acc) 40%,var(--sb))}
 .ab{fill:var(--acc);stroke:var(--si);stroke-width:var(--sw)}
 .ln,.la,.lo{fill:none;stroke-width:var(--sw);stroke-linecap:round;stroke-linejoin:round}
-.ln{stroke:var(--si)}.la{stroke:var(--acc)}.lo{stroke:var(--on)}
+.ln{stroke:var(--si)}.la{stroke:#0a5cd8}.lo{stroke:var(--on)}
 .t{fill:var(--si)}.tm{fill:var(--sm)}.to,.fo{fill:var(--on)}
 [data-a]{transform-box:fill-box;transform-origin:center}
 .wl{transform-origin:left center}
@@ -862,7 +862,6 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-
 <g data-a="k@2000" data-d="1000" data-k='[{"transform":"translateY(0px)"},{"transform":"translateY(230px)"}]'>
   <path d="M260 330 V470 M232 444 L260 472 L288 444" class="la ink" style="stroke-width:10px" data-a="draw@1400" data-s="whoosh"/>
 </g>
-<g data-a="pop@3200" data-s="ding"><rect x="1100" y="200" width="360" height="90" rx="45" class="ab ink"/><text x="1280" y="261" text-anchor="middle" font-size="44" font-weight="800" class="to">10x output</text></g>
 </svg></div>
 <figcaption><div><b>Lever</b><small>A small push on the long end lifts a lot of work.</small></div><button class="play" aria-label="Play lever">▶</button></figcaption>
 </figure>
@@ -873,7 +872,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-
 <text x="800" y="130" text-anchor="middle" font-size="62" font-weight="800" class="t" data-a="up@0">Most work is hidden</text>
 <path d="M0 380 Q75 362 150 380 T300 380 T450 380 T600 380 T750 380 T900 380 T1050 380 T1200 380 T1350 380 T1500 380 T1650 380 V900 H0 Z" class="ab" style="opacity:.14" data-a="fade@300"/>
 <path d="M690 380 L630 430 L560 465 L505 545 L470 640 L520 730 L620 790 L760 830 L900 805 L1020 750 L1095 660 L1115 560 L1060 475 L990 425 L950 380 Z" class="sb" style="opacity:.75;stroke:var(--acc);stroke-width:3px" data-a="fade@1300" data-d="600" data-s="whoosh"/>
-<g data-a="pop@600" data-s="pop"><path d="M690 380 L725 328 L765 305 L795 240 L830 275 L862 205 L900 282 L930 318 L950 380 Z" class="sb"/><path d="M690 380 L725 328 L765 305 L795 240 L830 275 L862 205 L900 282 L930 318 L950 380" class="ln ink" style="stroke-width:3px;stroke:var(--sm)"/><path d="M688 380 H952" class="la" style="stroke-width:5px"/></g>
+<g data-a="pop@600" data-s="pop"><path d="M690 380 L725 328 L765 305 L795 240 L830 275 L862 205 L900 282 L930 318 L950 380 Z" fill="#fff" stroke="#0b0b0b" stroke-width="4" stroke-linejoin="round"/></g>
 <text x="1060" y="300" font-size="40" font-weight="600" class="t" data-a="fade@900">What they see</text>
 <text x="800" y="500" text-anchor="middle" font-size="38" font-weight="600" class="t" data-a="pop@1700" data-s="pop">Lead follow-up</text>
 <text x="800" y="580" text-anchor="middle" font-size="38" font-weight="600" class="t" data-a="pop@1950" data-s="pop">CRM updates</text>
@@ -1537,6 +1536,192 @@ const FX={
 const DUR={fade:500,up:700,pop:450,draw:700,wipe:450,ripple:600};
 const EASE={up:'cubic-bezier(.22,1,.36,1)',pop:'ease-out',fade:'ease-out',ripple:'ease-out',wipe:'cubic-bezier(.7,0,.2,1)'};
 
+var fitted = /* @__PURE__ */ new WeakMap();
+function boxOf(el) {
+  try {
+    return el.getBBox();
+  } catch {
+    return null;
+  }
+}
+function overlapRatio(tb, b) {
+  const w = Math.max(0, Math.min(tb.x + tb.width, b.x + b.width) - Math.max(tb.x, b.x));
+  const h = Math.max(0, Math.min(tb.y + tb.height, b.y + b.height) - Math.max(tb.y, b.y));
+  return w * h / Math.max(1, tb.width * tb.height);
+}
+function overflows(tb, b, px, py) {
+  return tb.x < b.x + px || tb.y < b.y + py || tb.x + tb.width > b.x + b.width - px || tb.y + tb.height > b.y + b.height - py;
+}
+function skipShape(shape) {
+  if (shape.hasAttribute("data-livehide") || shape.closest("[data-livehide]")) return true;
+  if (shape.hasAttribute("data-fit")) return true;
+  const motion = shape.getAttribute("data-a") || "";
+  if (motion.startsWith("ripple")) return true;
+  if (shape.getAttribute("fill") === "none") return true;
+  const cls = shape.getAttribute("class") || "";
+  if (/\b(ln|la|lo)\b/.test(cls) && !/\b(ab|bx|tr|tn|sb|fr)\b/.test(cls)) return true;
+  return false;
+}
+function pickContainer(text, tb) {
+  const parent = text.parentElement;
+  if (!parent) return null;
+  let best = null;
+  let bestArea = Infinity;
+  for (const shape of Array.from(parent.children)) {
+    if (shape === text || skipShape(shape)) continue;
+    const tag = shape.tagName.toLowerCase();
+    if (tag !== "rect" && tag !== "path" && tag !== "circle") continue;
+    const b = boxOf(shape);
+    if (!b) continue;
+    if (b.width > 1500 || b.height > 860) continue;
+    if (b.height < 36 && tag !== "circle") continue;
+    if (tag === "circle" && parseFloat(shape.getAttribute("r") || "0") > 100) continue;
+    if (overlapRatio(tb, b) < 0.55) continue;
+    const area = b.width * b.height;
+    if (area < bestArea) {
+      best = shape;
+      bestArea = area;
+    }
+  }
+  return best;
+}
+function setSize(text, size) {
+  text.setAttribute("font-size", String(size));
+  text.querySelectorAll("tspan").forEach((span) => {
+    if (span.hasAttribute("font-size")) span.setAttribute("font-size", String(size));
+  });
+}
+function shrinkUntil(text, getBox, px, py, min) {
+  let size = parseFloat(text.getAttribute("font-size") || "32");
+  if (!Number.isFinite(size)) size = 32;
+  let guard = 0;
+  while (size > min && guard < 240) {
+    const tb = boxOf(text);
+    const b = getBox();
+    if (!tb || !b || tb.width < 1 || !overflows(tb, b, px, py)) return;
+    size -= 1;
+    setSize(text, size);
+    guard += 1;
+  }
+}
+function isChip(rect) {
+  const w = parseFloat(rect.getAttribute("width") || "0");
+  const h = parseFloat(rect.getAttribute("height") || "0");
+  return w > 0 && h > 0 && w <= 640 && h <= 220;
+}
+function growRect(rect, tb) {
+  const padX = 28;
+  const padY = 16;
+  const x = parseFloat(rect.getAttribute("x") || "0");
+  const y = parseFloat(rect.getAttribute("y") || "0");
+  const w = parseFloat(rect.getAttribute("width") || "0");
+  const h = parseFloat(rect.getAttribute("height") || "0");
+  const left = Math.min(x, tb.x - padX);
+  const top = Math.min(y, tb.y - padY);
+  const right = Math.max(x + w, tb.x + tb.width + padX);
+  const bottom = Math.max(y + h, tb.y + tb.height + padY);
+  const nx = Math.max(12, left);
+  const ny = Math.max(12, top);
+  const nr = Math.min(1588, right);
+  const nb = Math.min(888, bottom);
+  rect.setAttribute("x", String(nx));
+  rect.setAttribute("y", String(ny));
+  rect.setAttribute("width", String(Math.max(w, Math.min(920, nr - nx))));
+  rect.setAttribute("height", String(Math.max(h, Math.min(280, nb - ny))));
+}
+function growCircle(circle, text) {
+  const tb = boxOf(text);
+  if (!tb) return;
+  const r0 = parseFloat(circle.getAttribute("r") || "40");
+  const need = Math.max(tb.width, tb.height) / 2 + 12;
+  circle.setAttribute("r", String(Math.max(r0, Math.min(need, 120))));
+}
+function shrinkToFrame(text) {
+  let size = parseFloat(text.getAttribute("font-size") || "32");
+  if (!Number.isFinite(size)) size = 32;
+  let guard = 0;
+  while (size > 13 && guard < 240) {
+    const tb = boxOf(text);
+    if (!tb || tb.width < 1) return;
+    if (tb.x >= 8 && tb.y >= 4 && tb.x + tb.width <= 1592 && tb.y + tb.height <= 896) return;
+    size -= 1;
+    setSize(text, size);
+    guard += 1;
+  }
+}
+function containLabels(root) {
+  const texts = Array.from(root.querySelectorAll("text"));
+  const pairs = [];
+  for (const text of texts) {
+    fitted.delete(text);
+    if (typeof text.getBBox !== "function" || text.closest("[data-livehide]")) continue;
+    const tb = boxOf(text);
+    if (!tb || tb.width < 1) continue;
+    const shape = pickContainer(text, tb);
+    if (!shape) continue;
+    fitted.set(text, shape);
+    pairs.push({ text, shape });
+  }
+  for (const pair of pairs) {
+    if (pair.shape.tagName.toLowerCase() === "rect" && isChip(pair.shape)) {
+      const tb = boxOf(pair.text);
+      if (tb) growRect(pair.shape, tb);
+    }
+  }
+  for (const pair of pairs) {
+    const tag = pair.shape.tagName.toLowerCase();
+    if (tag === "circle") {
+      shrinkUntil(pair.text, () => boxOf(pair.shape), 8, 6, 16);
+      const tb = boxOf(pair.text);
+      const b = boxOf(pair.shape);
+      if (tb && b && overflows(tb, b, 8, 6)) growCircle(pair.shape, pair.text);
+      shrinkUntil(pair.text, () => boxOf(pair.shape), 6, 4, 12);
+    } else {
+      shrinkUntil(pair.text, () => boxOf(pair.shape), 10, 6, 13);
+    }
+  }
+  for (const text of texts) {
+    if (text.closest("[data-livehide]")) continue;
+    shrinkToFrame(text);
+  }
+}
+function rawOverflows(root) {
+  const fails = [];
+  const texts = Array.from(root.querySelectorAll("text"));
+  for (const text of texts) {
+    if (text.closest("[data-livehide]")) continue;
+    const tb = boxOf(text);
+    if (!tb || tb.width < 1) continue;
+    const shape = pickContainer(text, tb);
+    if (shape) {
+      const b = boxOf(shape);
+      if (b && overflows(tb, b, 8, 4)) fails.push((text.textContent || "").trim().replace(/\s+/g, " ").slice(0, 48));
+    }
+    if (tb.x < 4 || tb.x + tb.width > 1596) fails.push("off-canvas " + (text.textContent || "").trim().replace(/\s+/g, " ").slice(0, 40));
+  }
+  return fails;
+}
+function labelOverflows(root) {
+  const fails = [];
+  const texts = Array.from(root.querySelectorAll("text"));
+  for (const text of texts) {
+    if (text.closest("[data-livehide]")) continue;
+    const tb = boxOf(text);
+    if (!tb || tb.width < 1) continue;
+    const shape = fitted.get(text);
+    if (shape) {
+      const b = boxOf(shape);
+      if (b && overflows(tb, b, 8, 4)) {
+        fails.push((text.textContent || "").trim().replace(/\s+/g, " ").slice(0, 48));
+      }
+    }
+    if (tb.x < 4 || tb.x + tb.width > 1596) {
+      fails.push("off-canvas " + (text.textContent || "").trim().replace(/\s+/g, " ").slice(0, 40));
+    }
+  }
+  return fails;
+}
+
 function play(st){
   const run=st._r=(st._r||0)+1;(st._t||[]).forEach(clearTimeout);st._t=[];
   const at=ms=>RM?0:ms,later=(f,ms)=>st._t.push(setTimeout(f,at(ms)));
@@ -1572,7 +1757,7 @@ document.querySelectorAll('figure').forEach(f=>{
   st.addEventListener('click',go);f.querySelector('.play').addEventListener('click',go);
 });
 const fit=()=>document.querySelectorAll('[data-fit]').forEach(r=>{const b=document.getElementById(r.dataset.fit).getBBox(),px=70,py=34;r.setAttribute('x',b.x-px);r.setAttribute('y',b.y-py);r.setAttribute('width',b.width+px*2);r.setAttribute('height',b.height+py*2)});
-fit();document.fonts&&document.fonts.ready.then(fit);
+fit();const labels=()=>document.querySelectorAll('.stage svg').forEach(containLabels);labels();document.fonts&&document.fonts.ready.then(()=>{fit();labels()});
 document.querySelectorAll('.stage').forEach(play);
 }
 </script>
