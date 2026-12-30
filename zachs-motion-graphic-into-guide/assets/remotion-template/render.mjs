@@ -1,6 +1,7 @@
 // Bundle once, open Chrome once, render test frames, then the video.
 // Usage: node render.mjs OUT.mp4 [--stills DIR] [--frames 60,300] [--no-video] [--classic]
-//        [--software] [--encoder libx264|h264_videotoolbox]
+//        [--software] [--encoder libx264|h264_videotoolbox] [--vertical]
+// plan.json "format": "vertical" (or --vertical) renders 1080×1920. Omit both for 1920×1080.
 // Final encode: h264_videotoolbox on macOS, libx264 everywhere else. --software forces libx264.
 //
 // Fast path (default): Chrome draws only the stretches that have graphics, in pieces of at most
@@ -15,6 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs';
 import {makeToSrc, makeCamAt} from './src/timing.ts';
+import {readFormat} from './src/format.ts';
 import {
   needsGraphics, planPieces, evenBox, boxRuns, fitFilter,
   extractExact, overlayExact, concatPieces, loudnormFile, packetCount,
@@ -27,6 +29,8 @@ const stillsDir = opt('--stills');
 const noVideo = args.includes('--no-video');
 const classic = args.includes('--classic');
 const encoderFlag = opt('--encoder');
+const planPreview = JSON.parse(fs.readFileSync('src/plan.json', 'utf8'));
+const format = args.includes('--vertical') ? 'vertical' : readFormat(planPreview.format);
 const encoder = encoderFlag || (args.includes('--software') || process.platform !== 'darwin' ? 'libx264' : 'h264_videotoolbox');
 if (encoder !== 'libx264' && encoder !== 'h264_videotoolbox') {
   console.error('encoder must be libx264 or h264_videotoolbox');
@@ -42,7 +46,7 @@ fs.mkdirSync(path.dirname(out), {recursive: true});
 const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts')});
 lap('bundled');
 const browser = await openBrowser('chrome');
-const all = {layer: 'all'};
+const all = {layer: 'all', format};
 const comp = await selectComposition({serveUrl, id: 'Intro', puppeteerInstance: browser, inputProps: all});
 const n = comp.durationInFrames;
 
@@ -70,7 +74,7 @@ if (!noVideo && classic) {
 if (!noVideo && !classic) {
   const keep = JSON.parse(fs.readFileSync('src/keep.json', 'utf8'));
   const plan = JSON.parse(fs.readFileSync('src/plan.json', 'utf8'));
-  const toSrc = makeToSrc(keep), camAt = makeCamAt(plan.cam);
+  const toSrc = makeToSrc(keep), camAt = makeCamAt(plan.cam, format);
   const fps = comp.fps, W = comp.width, H = comp.height;
   const flags = [];
   for (let f = 0; f < n; f++) flags.push(needsGraphics(toSrc(f / fps), camAt, plan));
@@ -81,7 +85,7 @@ if (!noVideo && !classic) {
   const dir = path.join(path.dirname(out), 'pieces');
   fs.rmSync(dir, {recursive: true, force: true});
   fs.mkdirSync(dir, {recursive: true});
-  const g = {layer: 'graphics'};
+  const g = {layer: 'graphics', format};
   const gcomp = pieces.some((p) => p.gfx)
     ? await selectComposition({serveUrl, id: 'Intro', puppeteerInstance: browser, inputProps: g})
     : null;
@@ -93,7 +97,8 @@ if (!noVideo && !classic) {
       const count = piece.end - piece.start;
       if (!piece.gfx) {
         const dest = path.join(dir, `p${String(pi++).padStart(4, '0')}.mp4`);
-        extractExact({src: raw, start: piece.start, end: piece.end, fps, dest, venc});
+        extractExact({src: raw, start: piece.start, end: piece.end, fps, dest, venc,
+          videoFilters: format === 'vertical' ? ['scale=1080:1920:force_original_aspect_ratio=increase', 'crop=1080:1920'] : []});
         files.push(dest);
         console.log(`plain    ${piece.start}-${piece.end} (${count}f)`);
         continue;

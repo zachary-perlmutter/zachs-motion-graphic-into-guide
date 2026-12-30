@@ -6,6 +6,8 @@ import PLAN from './plan.json';
 import {makeToSrc, durationOf, makeCamAt, Box} from './timing';
 import {LIBRARY_TYPES} from './motion/library';
 import {listRows, listWidth, stepRows, roadStops} from './layout';
+import {frameOf, readFormat, SAFE} from './format';
+import {VERT_INTRO} from './introVertical';
 
 // Everything this video shows comes from plan.json (times in ORIGINAL-video seconds).
 // This file is the template set; only edit it to add a new scene type.
@@ -15,7 +17,8 @@ const {fontFamily} = loadFont('normal', {weights: ['400', '600', '700', '800'], 
 export const FPS = 30;
 const toSrc = makeToSrc(KEEP as number[][]);
 export const DURATION = durationOf(KEEP as number[][]);
-const camAt = makeCamAt(PLAN.cam as [number, string][]);
+export const FORMAT = readFormat((PLAN as {format?: string}).format);
+const FormatCtx = React.createContext(FORMAT);
 
 // Brand: white, black, one blue. Clean shapes. Text always contrasts.
 const A = '#0a5cd8', INK = '#0b0b0b', MUT = '#6b6b6b', TR = '#e2e2e2';
@@ -189,50 +192,73 @@ const steps: S = ({t, p}) => {
   );
 };
 
-export const SCENE_TYPES: Record<string, S> = {bigNumber, bigStat, roadmap, bars, list, steps, ...(LIBRARY_TYPES as Record<string, S>)};
+const WIDE_INTRO: Record<string, S> = {bigNumber, bigStat, roadmap, bars, list, steps};
+export const SCENE_TYPES_WIDE: Record<string, S> = {...WIDE_INTRO, ...(LIBRARY_TYPES as Record<string, S>)};
+export const SCENE_TYPES_VERT: Record<string, S> = {...(VERT_INTRO as Record<string, S>), ...(LIBRARY_TYPES as Record<string, S>)};
+export const SCENE_TYPES: Record<string, S> = FORMAT === 'vertical' ? SCENE_TYPES_VERT : SCENE_TYPES_WIDE;
+export function scenesFor(format: unknown) {
+  return readFormat(format) === 'vertical' ? SCENE_TYPES_VERT : SCENE_TYPES_WIDE;
+}
 
 // ---------- overlays on top of your face ----------
-const NameTag: React.FC<{t: number; p: any}> = ({t, p}) => (
-  <div style={{position: 'absolute', left: 84, bottom: 96, opacity: k(t, p.at, 0.12), background: '#fff', border: '3px solid #111',
-    borderRadius: 28, padding: '22px 44px 22px 30px', display: 'flex', alignItems: 'center', gap: 24, fontFamily}}>
-    <div style={{width: 56, height: 56, borderRadius: 28, background: A}} />
-    <div><div style={{fontSize: 50, fontWeight: 800, color: INK, lineHeight: 1.1}}>{p.title}</div>
-      <div style={{fontSize: 34, color: '#555', lineHeight: 1.2}}>{p.sub}</div></div>
+const NameTag: React.FC<{t: number; p: any}> = ({t, p}) => {
+  const vert = React.useContext(FormatCtx) === 'vertical';
+  return (
+    <div style={{position: 'absolute', left: vert ? 56 : 84, bottom: vert ? 420 : 96, opacity: k(t, p.at, 0.12), background: '#fff', border: '3px solid #111',
+      borderRadius: 28, padding: vert ? '18px 36px 18px 24px' : '22px 44px 22px 30px', display: 'flex', alignItems: 'center', gap: 24, fontFamily}}>
+      <div style={{width: vert ? 48 : 56, height: vert ? 48 : 56, borderRadius: 28, background: A}} />
+      <div><div style={{fontSize: vert ? 44 : 50, fontWeight: 800, color: INK, lineHeight: 1.1}}>{p.title}</div>
+        <div style={{fontSize: vert ? 30 : 34, color: '#555', lineHeight: 1.2}}>{p.sub}</div></div>
+    </div>
+  );
+};
+const KeyWord: React.FC<{t: number; p: any}> = ({t, p}) => {
+  const vert = React.useContext(FormatCtx) === 'vertical';
+  return (
+    <div style={{position: 'absolute', left: vert ? SAFE.left : 0, right: vert ? SAFE.right : 0, bottom: vert ? 780 : 130, display: 'flex', justifyContent: 'center', opacity: k(t, p.at, 0.12)}}>
+      <div style={{background: A, color: '#fff', fontFamily, fontSize: vert ? 64 : 84, fontWeight: 800, padding: vert ? '20px 40px' : '24px 60px', borderRadius: 28, lineHeight: 1.1, textAlign: 'center'}}>{p.text}</div>
+    </div>
+  );
+};
+const Caption: React.FC<{t: number; p: any}> = ({t, p}) => (
+  <div style={{position: 'absolute', left: SAFE.left, right: SAFE.right, top: 1068, display: 'flex', justifyContent: 'center', opacity: k(t, p.at, 0.12)}}>
+    <div style={{color: INK, fontFamily, fontSize: 64, fontWeight: 800, lineHeight: 1.1, textAlign: 'center'}}>{p.text}</div>
   </div>
 );
-const KeyWord: React.FC<{t: number; p: any}> = ({t, p}) => (
-  <div style={{position: 'absolute', left: 0, right: 0, bottom: 130, display: 'flex', justifyContent: 'center', opacity: k(t, p.at, 0.12)}}>
-    <div style={{background: A, color: '#fff', fontFamily, fontSize: 84, fontWeight: 800, padding: '24px 60px', borderRadius: 28, lineHeight: 1.1}}>{p.text}</div>
-  </div>
-);
-const OVERLAY_TYPES: Record<string, React.FC<{t: number; p: any}>> = {name: NameTag, word: KeyWord};
+const OVERLAY_TYPES: Record<string, React.FC<{t: number; p: any}>> = {name: NameTag, word: KeyWord, caption: Caption};
 
 // layer="all": everything (used for preview stills).
 // layer="graphics": no face video; the face box is a see-through hole. compose.py fills it with ffmpeg.
-export const Intro: React.FC<{layer?: 'all' | 'graphics'}> = ({layer = 'all'}) => {
+export const Intro: React.FC<{layer?: 'all' | 'graphics'; format?: string}> = ({layer = 'all', format}) => {
+  const fmt = readFormat(format ?? (PLAN as {format?: string}).format);
+  const FRAME = frameOf(fmt);
+  const camAt = makeCamAt(PLAN.cam as [number, string][], fmt);
+  const scenes = scenesFor(fmt);
   const t = toSrc(useCurrentFrame() / FPS);
   const {box: b, graphic, layout} = camAt(t);
-  const hole = `path(evenodd, "M0 0 H1920 V1080 H0 Z ${roundRect(b)}")`;
+  const hole = `path(evenodd, "M0 0 H${FRAME.w} V${FRAME.h} H0 Z ${roundRect(b)}")`;
   const active = (PLAN.scenes as any[]).filter((s) => t >= s.from && t < s.to);
-  const graphicScenes = active.filter((s) => !SCENE_TYPES[s.type]?.overlay);
-  const overlayScenes = active.filter((s) => SCENE_TYPES[s.type]?.overlay);
+  const graphicScenes = active.filter((s) => !scenes[s.type]?.overlay);
+  const overlayScenes = active.filter((s) => scenes[s.type]?.overlay);
+  const vb = fmt === 'vertical' ? '0 0 1080 1920' : '0 0 1600 900';
   return (
-    <AbsoluteFill style={{background: layer === 'all' ? '#000' : 'transparent', fontFamily}}>
+    <FormatCtx.Provider value={fmt}>
+    <AbsoluteFill style={{background: layer === 'all' ? (graphic ? '#fff' : '#000') : 'transparent', fontFamily}}>
       <div style={{position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, borderRadius: b.r, overflow: 'hidden',
         boxShadow: graphic ? '0 0 0 4000px #fff' : 'none'}}>
         {layer === 'all' && <OffthreadVideo src={staticFile('raw.mp4')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />}
       </div>
       {graphic && (
-        <svg viewBox="0 0 1600 900" style={{position: 'absolute', inset: 0, width: 1920, height: 1080, clipPath: hole}}>
+        <svg viewBox={vb} style={{position: 'absolute', inset: 0, width: FRAME.w, height: FRAME.h, clipPath: hole}}>
           {graphicScenes.map((s) => {
-            const Scene = SCENE_TYPES[s.type];
-            return <Scene key={s.type + s.from} t={t} p={s} face={layout} embed={!!Scene.standalone} />;
+            const Scene = scenes[s.type];
+            return <Scene key={s.type + s.from} t={t} p={{...s, format: fmt}} face={layout} embed={!!Scene.standalone} />;
           })}
         </svg>
       )}
       {overlayScenes.map((s) => {
-        const Scene = SCENE_TYPES[s.type];
-        return <Scene key={s.type + s.from} t={t} p={s} face={layout} />;
+        const Scene = scenes[s.type];
+            return <Scene key={s.type + s.from} t={t} p={{...s, format: fmt}} face={layout} />;
       })}
       {b.b > 0 && <div style={{position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, borderRadius: b.r,
         boxSizing: 'border-box', border: `${b.b}px solid #fff`}} />}
@@ -241,5 +267,6 @@ export const Intro: React.FC<{layer?: 'all' | 'graphics'}> = ({layer = 'all'}) =
         return <O key={o.at} t={t} p={o} />;
       })}
     </AbsoluteFill>
+    </FormatCtx.Provider>
   );
 };

@@ -16,7 +16,7 @@ Zach teaches AI automation (5–15 min YouTube videos, plus Reels). AI makes his
 - `assets/remotion-template/` — Remotion project that puts graphics over his face video, with a moving face box. `src/plan.json` is his real 50-second intro as a worked example; `src/Intro.tsx` holds the scene templates.
 - `scripts/transcribe.py` — word-level timestamps (faster-whisper, runs locally; `--max 90` for intros).
 - `scripts/cut_pauses.py` — finds every quiet pause, cuts it, writes `keep.json` for timing.
-- `assets/remotion-template/render.mjs` — test frames + full video in one process.
+- `assets/remotion-template/render.mjs` — test frames + full video in one process. Add `"format": "vertical"` to `plan.json` (or pass `--vertical`) for 1080×1920 Reels.
 - `scripts/check_video.py` — length, sound, contact sheet and word sync in one step.
 - `references/speed-notes.md` — what was tried to make the flow faster, and what is left.
 
@@ -28,7 +28,7 @@ Zach teaches AI automation (5–15 min YouTube videos, plus Reels). AI makes his
 1. Transcribe with word times. Find the part he asked for (e.g. intro = who he is, what he's done, why join).
 2. Cut every quiet pause (he hates low points / breaths). Jump cuts are fine.
 3. For each idea he says, pick a template and time it to the exact word.
-4. Write `src/plan.json` (no code), render with `render.mjs`, check with `check_video.py`.
+4. Write `src/plan.json` (no code). For a Reel, set `"format": "vertical"`. Render with `render.mjs`, check with `check_video.py`.
 Use the 4-command fast path in the workflow file (~30 s of computer time for a 50 s intro). Don't add extra steps.
 
 ## Things to always do

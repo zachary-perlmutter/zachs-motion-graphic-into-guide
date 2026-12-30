@@ -10,4 +10,6 @@ speedup/run-*/
 *.jpg
 !zachs-motion-graphic-into-guide/assets/remotion-template/gallery-stills/
 !zachs-motion-graphic-into-guide/assets/remotion-template/gallery-stills/**
+!zachs-motion-graphic-into-guide/assets/remotion-template/gallery-stills-vertical/
+!zachs-motion-graphic-into-guide/assets/remotion-template/gallery-stills-vertical/**
 speedup/psnr.log

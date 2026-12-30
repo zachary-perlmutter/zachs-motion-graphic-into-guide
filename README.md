@@ -9,3 +9,5 @@ Turns raw talking-head recordings into edited videos with clean motion graphics 
 - `parts/` — raw output from the 5 helpers that drew the 50 extra templates.
 
 Videos are not stored here. Run `npm install` in a Remotion project before rendering.
+
+Vertical Reels: set `"format": "vertical"` in `plan.json`, or run `node render.mjs out/reel.mp4 --vertical`. Preview every scene with `node render-gallery.mjs --vertical`.
