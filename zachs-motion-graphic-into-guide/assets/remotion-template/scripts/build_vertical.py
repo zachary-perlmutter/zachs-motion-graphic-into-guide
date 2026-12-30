@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from vertical_art import ART
+
 OUT = Path(__file__).resolve().parents[1] / "src" / "motion" / "vertical.json"
 
 STYLE = (
@@ -63,40 +65,12 @@ CARDS["flow"] = wrap(f"""
 <g data-a="pop@{{{{b9}}}}" data-s="ding"><circle cx="740" cy="850" r="34" class="ab ink"/><path d="M722 850 L736 865 L762 836" class="lo"/></g>
 """, "Flow diagram stacked for a phone")
 
-CARDS["numberedSteps"] = wrap(f"""
-<text x="72" y="320" font-size="52" font-weight="800" class="t" data-a="up@{{{{b0}}}}">{{{{t0}}}}</text>
-<path d="M120 430 V500" class="ln ink" data-a="draw@{{{{b1}}}}"/>
-<path d="M120 640 V710" class="ln ink" data-a="draw@{{{{b2}}}}"/>
-<g data-a="pop@{{{{b3}}}}" data-s="pop"><circle cx="120" cy="380" r="48" class="ab ink"/><text x="120" y="396" text-anchor="middle" font-size="44" font-weight="800" class="to">{{{{t1}}}}</text></g>
-<text x="196" y="396" font-size="42" font-weight="600" class="t" data-a="up@{{{{b4}}}}">{{{{t2}}}}</text>
-<g data-a="pop@{{{{b6}}}}" data-s="pop"><circle cx="120" cy="590" r="48" class="ab ink"/><text x="120" y="606" text-anchor="middle" font-size="44" font-weight="800" class="to">{{{{t3}}}}</text></g>
-<text x="196" y="606" font-size="42" font-weight="600" class="t" data-a="up@{{{{b7}}}}">{{{{t4}}}}</text>
-<g data-a="pop@{{{{b9}}}}" data-s="pop"><circle cx="120" cy="800" r="48" class="ab ink"/><text x="120" y="816" text-anchor="middle" font-size="44" font-weight="800" class="to">{{{{t5}}}}</text></g>
-<text x="196" y="816" font-size="42" font-weight="600" class="t" data-a="up@{{{{b10}}}}">{{{{t6}}}}</text>
-""", "Numbered steps")
-
 CARDS["countUp"] = wrap("""
 <g data-a="pop@{{b0}}" data-s="pop"><circle cx="540" cy="420" r="90" class="bx ink"/><path d="M540 420 V360 M540 420 L590 448" class="ln ink"/></g>
 <text x="540" y="680" text-anchor="middle" font-size="200" font-weight="800" class="t" data-a="fade@{{b1}}" data-count="{{c0}}@{{c0a}}@{{c0d}}@{{c0f}}">{{c0f}}</text>
 <path d="M280 730 Q540 770 800 724" class="la ink" style="stroke-width:16px" data-a="draw@{{b2}}" data-s="whoosh"/>
 <text x="540" y="840" text-anchor="middle" font-size="48" font-weight="600" class="t" data-a="up@{{b3}}">{{t0}}</text>
 """, "Big number")
-
-CARDS["screenRec"] = wrap("""
-<rect x="70" y="270" width="940" height="800" rx="28" fill="#fff" stroke="#dcdcdf" stroke-width="3"/>
-<rect x="70" y="270" width="940" height="70" fill="#f4f4f6"/>
-<circle cx="110" cy="305" r="10" fill="#c4c4c4"/><circle cx="140" cy="305" r="10" fill="#a3a3a3"/><circle cx="170" cy="305" r="10" fill="#6b6b6b"/>
-<text x="220" y="316" font-size="36" font-weight="800" fill="#0b0b0b">{{t0}}</text>
-<rect x="620" y="286" width="350" height="40" rx="12" fill="#0b0b0b"/>
-<text x="795" y="314" text-anchor="middle" font-size="24" font-weight="600" fill="#fff">{{t1}}</text>
-<rect x="110" y="380" width="860" height="70" rx="14" fill="#f4f4f6"/>
-<rect x="110" y="470" width="860" height="70" rx="14" fill="#f4f4f6"/>
-<rect x="110" y="560" width="860" height="70" rx="14" fill="#f4f4f6"/>
-<rect x="110" y="650" width="860" height="70" rx="14" fill="#f4f4f6"/>
-<circle cx="795" cy="306" r="36" fill="none" stroke="#0b0b0b" stroke-width="6" data-a="ripple@{{b1}}" data-s="click"/>
-<rect x="600" y="276" width="390" height="60" rx="16" class="la" style="stroke-width:8px" data-a="draw@{{b3}}" data-s="whoosh"/>
-<g data-a="pop@{{b5}}" data-s="pop"><rect x="250" y="900" width="580" height="100" rx="50" class="ab"/><text x="540" y="964" text-anchor="middle" font-size="42" font-weight="800" class="to">{{t2}}</text></g>
-""", "Screen recording", defs='<defs><clipPath id="win"><rect x="70" y="270" width="940" height="800" rx="28"/></clipPath></defs>')
 
 CARDS["onCamera"] = wrap("""
 <rect width="1080" height="1920" fill="#2b2f35" data-livehide="1"/>
@@ -257,39 +231,6 @@ CARDS["webhook"] = wrap(f"""
 <text x="540" y="1060" text-anchor="middle" font-size="36" font-weight="600" class="t" data-a="fade@{{{{b5}}}}">{{{{t5}}}}</text>
 """, "Webhook")
 
-CARDS["schedule"] = wrap(f"""
-{title()}
-<g data-a="pop@{{{{b1}}}}" data-s="pop">
-  <rect x="90" y="370" width="900" height="420" rx="28" class="bx ink"/>
-  <path d="M90 450 V398 Q90 370 118 370 H962 Q990 370 990 398 V450 Z" class="ab ink"/>
-  <text x="540" y="424" text-anchor="middle" font-size="36" font-weight="800" class="to">{{{{t1}}}}</text>
-  <rect x="140" y="500" width="70" height="70" rx="12" class="tr"/>
-  <rect x="240" y="500" width="70" height="70" rx="12" class="tr"/>
-  <rect x="340" y="500" width="70" height="70" rx="12" class="ab"/>
-  <rect x="440" y="500" width="70" height="70" rx="12" class="tr"/>
-  <rect x="540" y="500" width="70" height="70" rx="12" class="tr"/>
-  <rect x="640" y="500" width="70" height="70" rx="12" class="tr"/>
-  <rect x="740" y="500" width="70" height="70" rx="12" class="tr"/>
-  <rect x="140" y="600" width="70" height="70" rx="12" class="tr"/>
-  <rect x="240" y="600" width="70" height="70" rx="12" class="tr"/>
-  <rect x="340" y="600" width="70" height="70" rx="12" class="tr"/>
-  <rect x="440" y="600" width="70" height="70" rx="12" class="tr"/>
-</g>
-<g data-a="pop@{{{{b6}}}}" data-s="pop"><circle cx="540" cy="900" r="90" class="bx ink"/><path d="M540 900 V840" class="la ink" style="stroke-width:8px;transform-box:view-box;transform-origin:540px 900px" data-a="k@{{{{b7}}}}" data-d="2400" data-k='[{{"transform":"rotate(0deg)"}},{{"transform":"rotate(1440deg)"}}]'/></g>
-<text x="540" y="1040" text-anchor="middle" font-size="40" font-weight="800" class="t" data-a="up@{{{{b9}}}}">{{{{t9}}}}</text>
-""", "Schedule")
-
-CARDS["queue"] = wrap(f"""
-{title()}
-<g data-a="pop@{{{{b2}}}}" data-s="pop"><rect x="90" y="380" width="900" height="100" rx="22" class="bx ink"/></g>
-<g data-a="pop@{{{{b4}}}}" data-s="pop"><rect x="90" y="500" width="900" height="100" rx="22" class="bx ink"/></g>
-<g data-a="pop@{{{{b6}}}}" data-s="pop"><rect x="90" y="620" width="900" height="100" rx="22" class="bx ink"/></g>
-<text x="540" y="770" text-anchor="middle" font-size="32" font-weight="600" class="tm" data-a="fade@{{{{b12}}}}">{{{{t1}}}}</text>
-<g data-a="pop@{{{{b13}}}}" data-s="pop"><rect x="240" y="810" width="600" height="160" rx="28" class="ab ink"/></g>
-<text x="540" y="1040" text-anchor="middle" font-size="64" font-weight="800" class="t" data-a="fade@{{{{b14}}}}" data-count="{{{{c0}}}}@{{{{c0a}}}}@{{{{c0d}}}}@{{{{c0f}}}}">{{{{c0f}}}}</text>
-<text x="540" y="1090" text-anchor="middle" font-size="32" font-weight="600" class="tm" data-a="fade@{{{{b15}}}}">{{{{t2}}}}</text>
-""", "Queue")
-
 CARDS["parallel"] = wrap("""
 <text x="540" y="320" text-anchor="middle" font-size="56" font-weight="800" class="t" data-a="up@{{b0}}">{{t0}}</text>
 <g data-a="pop@{{b2}}" data-s="pop"><rect x="300" y="370" width="480" height="100" rx="24" class="bx ink"/><text x="540" y="432" text-anchor="middle" font-size="36" font-weight="700" class="t">{{t1}}</text></g>
@@ -315,14 +256,6 @@ CARDS["retry"] = wrap("""
 <g data-a="pop@{{b8}}" data-s="ding"><circle cx="400" cy="850" r="70" class="ab ink"/><path d="M368 852 L390 876 L438 822" class="lo" style="stroke-width:8px"/></g>
 <text x="400" y="985" text-anchor="middle" font-size="40" font-weight="700" class="t" data-a="fade@{{b9}}">{{t4}}</text>
 """, "Retry")
-
-CARDS["humanLoop"] = wrap(f"""
-{title()}
-<g data-a="pop@{{{{b1}}}}" data-s="pop"><rect x="80" y="370" width="920" height="160" rx="28" class="bx ink"/><text x="540" y="462" text-anchor="middle" font-size="40" font-weight="600" class="t">{{{{t2}}}}</text></g>
-<g data-a="pop@{{{{b8}}}}" data-s="pop"><circle cx="540" cy="640" r="56" class="ab ink"/><path d="M450 760 Q456 690 540 684 Q624 690 630 760 Z" class="ab ink"/></g>
-<g data-a="pop@{{{{b10}}}}"><rect x="300" y="790" width="480" height="80" rx="40" class="ab ink"/><text x="540" y="842" text-anchor="middle" font-size="34" font-weight="800" class="to">{{{{t4}}}}</text></g>
-<g data-a="pop@{{{{b15}}}}" data-s="pop"><rect x="80" y="910" width="920" height="140" rx="28" class="bx ink"/><text x="540" y="994" text-anchor="middle" font-size="40" font-weight="600" class="t">{{{{t6}}}}</text></g>
-""", "Human in the loop")
 
 CARDS["hub"] = wrap(f"""
 {title()}
@@ -498,33 +431,6 @@ CARDS["leaderboard"] = wrap("""
 <text x="194" y="1041" font-size="36" font-weight="800" class="t" data-a="fade@{{b20}}" data-count="{{c4}}@{{c4a}}@{{c4d}}@{{c4f}}" data-ride="4">{{c4f}}</text>
 """, "Leaderboard")
 
-CARDS["moneySaved"] = wrap(f"""
-{title()}
-<text x="410" y="520" text-anchor="end" font-size="120" font-weight="800" class="t" data-a="fade@{{{{b10}}}}">{{{{t10}}}}</text>
-<text x="415" y="520" font-size="120" font-weight="800" class="t" data-a="fade@{{{{b11}}}}" data-count="{{{{c0}}}}@{{{{c0a}}}}@{{{{c0d}}}}@{{{{c0f}}}}">{{{{c0f}}}}</text>
-<text x="540" y="600" text-anchor="middle" font-size="36" font-weight="600" class="tm" data-a="fade@{{{{b9}}}}">{{{{t9}}}}</text>
-<g data-a="pop@{{{{b12}}}}" data-s="pop"><rect x="140" y="700" width="800" height="110" rx="55" class="ab ink"/><text x="540" y="770" text-anchor="middle" font-size="40" font-weight="800" class="to">{{{{t11}}}}</text></g>
-""", "Money saved")
-
-CARDS["balance"] = wrap(f"""
-{title()}
-<g data-a="pop@{{{{b1}}}}" data-s="pop"><path d="M540 420 V900" class="ln ink" style="stroke-width:8px"/><path d="M540 860 L620 940 H460 Z" class="ab ink"/></g>
-<rect x="180" y="430" width="720" height="18" rx="9" class="ab ink" data-a="k@{{{{b3}}}}" data-d="900" data-k='[{{"transform":"rotate(0deg)"}},{{"transform":"rotate(8deg)"}}]'/>
-<text x="260" y="700" text-anchor="middle" font-size="36" font-weight="600" class="t">{{{{t1}}}}</text>
-<text x="820" y="700" text-anchor="middle" font-size="36" font-weight="600" class="t">{{{{t3}}}}</text>
-<g data-a="pop@{{{{b8}}}}" data-s="ding"><rect x="360" y="980" width="360" height="80" rx="40" class="ab ink"/><text x="540" y="1032" text-anchor="middle" font-size="36" font-weight="800" class="to">{{{{t4}}}}</text></g>
-""", "Balance scale")
-
-CARDS["lever"] = wrap(f"""
-{title()}
-<path d="M80 980 H1000" class="ln ink" data-a="draw@{{{{b1}}}}"/>
-<path d="M700 860 L760 980 H640 Z" class="ab ink" data-a="pop@{{{{b2}}}}" data-s="pop"/>
-<rect x="140" y="840" width="800" height="22" rx="11" class="bx ink"/>
-<g data-a="pop@{{{{b5}}}}" data-s="pop"><rect x="760" y="700" width="200" height="120" rx="20" class="ab ink"/><text x="860" y="772" text-anchor="middle" font-size="36" font-weight="800" class="to">{{{{t1}}}}</text></g>
-<text x="80" y="420" font-size="36" font-weight="600" class="t" data-a="fade@{{{{b6}}}}">{{{{t2}}}}</text>
-<g data-a="pop@{{{{b9}}}}" data-s="ding"><rect x="560" y="500" width="400" height="80" rx="40" class="ab ink"/><text x="760" y="552" text-anchor="middle" font-size="36" font-weight="800" class="to">{{{{t3}}}}</text></g>
-""", "Lever")
-
 CARDS["iceberg"] = wrap(f"""
 {title()}
 <path d="M0 520 Q90 500 180 520 T360 520 T540 520 T720 520 T900 520 T1080 520 V1100 H0 Z" class="ab" data-a="fade@{{{{b1}}}}"/>
@@ -538,13 +444,6 @@ CARDS["iceberg"] = wrap(f"""
 <text x="540" y="850" text-anchor="middle" font-size="36" font-weight="600" class="t" data-a="pop@{{{{b8}}}}">{{{{t5}}}}</text>
 <text x="540" y="1040" text-anchor="middle" font-size="40" font-weight="800" class="to" data-a="up@{{{{b9}}}}">{{{{t6}}}}</text>
 """, "Iceberg")
-
-CARDS["leakyBucket"] = wrap(f"""
-{title()}
-<g data-a="pop@{{{{b1}}}}" data-s="pop"><path d="M280 460 H800 L740 900 H340 Z" class="bx ink"/></g>
-<text x="540" y="400" text-anchor="middle" font-size="36" font-weight="600" class="t" data-a="fade@{{{{b6}}}}">{{{{t1}}}}</text>
-<g data-a="pop@{{{{b17}}}}" data-s="ding"><rect x="300" y="980" width="480" height="90" rx="45" class="ab ink"/><text x="540" y="1038" text-anchor="middle" font-size="40" font-weight="800" class="to">{{{{t3}}}}</text></g>
-""", "Leaky bucket")
 
 CARDS["stairs"] = wrap(f"""
 {title()}
@@ -569,52 +468,6 @@ CARDS["routeMap"] = wrap(f"""
 <g data-a="pop@{{{{b8}}}}" data-s="ding"><circle cx="860" cy="440" r="32" class="ab ink"/><path d="M844 440 L856 454 L880 426" class="lo"/></g>
 <text x="860" y="392" text-anchor="middle" font-size="36" font-weight="800" class="t" data-a="up@{{{{b9}}}}">{{{{t4}}}}</text>
 """, "Road map")
-
-CARDS["puzzle"] = wrap(f"""
-{title()}
-<g data-a="k@{{{{b1}}}}" data-d="700" data-k='[{{"transform":"translate(-80px,-40px)","opacity":0}},{{"opacity":1,"offset":0.3}},{{"transform":"translate(0px,0px)","opacity":1}}]'>
-  <rect x="180" y="400" width="340" height="260" rx="20" class="bx ink"/><text x="350" y="540" text-anchor="middle" font-size="32" font-weight="700" class="t">{{{{t1}}}}</text></g>
-<g data-a="k@{{{{b2}}}}" data-d="700" data-k='[{{"transform":"translate(80px,-40px)","opacity":0}},{{"opacity":1,"offset":0.3}},{{"transform":"translate(0px,0px)","opacity":1}}]'>
-  <rect x="560" y="400" width="340" height="260" rx="20" class="bx ink"/><text x="730" y="540" text-anchor="middle" font-size="32" font-weight="700" class="t">{{{{t2}}}}</text></g>
-<g data-a="k@{{{{b3}}}}" data-d="700" data-k='[{{"transform":"translate(-80px,40px)","opacity":0}},{{"opacity":1,"offset":0.3}},{{"transform":"translate(0px,0px)","opacity":1}}]'>
-  <rect x="180" y="690" width="340" height="260" rx="20" class="bx ink"/><text x="350" y="830" text-anchor="middle" font-size="32" font-weight="700" class="t">{{{{t3}}}}</text></g>
-<g data-a="k@{{{{b4}}}}" data-d="700" data-k='[{{"transform":"translate(80px,40px)","opacity":0}},{{"opacity":1,"offset":0.3}},{{"transform":"translate(0px,0px)","opacity":1}}]'>
-  <rect x="560" y="690" width="340" height="260" rx="20" class="ab ink"/><text x="730" y="830" text-anchor="middle" font-size="32" font-weight="800" class="to">{{{{t4}}}}</text></g>
-<text x="540" y="1040" text-anchor="middle" font-size="40" font-weight="800" class="t" data-a="up@{{{{b6}}}}">{{{{t5}}}}</text>
-""", "Puzzle pieces")
-
-CARDS["magnet"] = wrap(f"""
-{title()}
-<g data-a="pop@{{{{b1}}}}" data-s="pop">
-  <path d="M460 500 H340 A120 120 0 0 0 340 740 H460" class="la ink" style="stroke-width:56px;stroke-linecap:butt"/>
-  <rect x="460" y="472" width="48" height="56" rx="8" class="bx ink"/>
-  <rect x="460" y="712" width="48" height="56" rx="8" class="bx ink"/>
-</g>
-<text x="400" y="840" text-anchor="middle" font-size="36" font-weight="600" class="t" data-a="fade@{{{{b2}}}}">{{{{t1}}}}</text>
-<circle cx="760" cy="520" r="16" class="ab" data-a="pop@{{{{b3}}}}"/>
-<circle cx="860" cy="600" r="16" class="ab" data-a="pop@{{{{b5}}}}"/>
-<circle cx="780" cy="700" r="16" class="ab" data-a="pop@{{{{b7}}}}"/>
-<text x="540" y="980" text-anchor="middle" font-size="72" font-weight="800" class="t" data-a="fade@{{{{b24}}}}" data-count="{{{{c0}}}}@{{{{c0a}}}}@{{{{c0d}}}}@{{{{c0f}}}}">{{{{c0f}}}}</text>
-<text x="540" y="1040" text-anchor="middle" font-size="36" font-weight="600" class="t" data-a="fade@{{{{b25}}}}">{{{{t2}}}}</text>
-""", "Magnet")
-
-CARDS["rocket"] = wrap(f"""
-{title()}
-<g data-a="k@{{{{b5}}}}" data-d="1600" data-k='[{{"transform":"translateY(0px)"}},{{"transform":"translateY(-120px)"}}]'>
-  <path d="M540 520 Q620 600 620 740 V820 H460 V740 Q460 600 540 520 Z" class="bx ink"/>
-  <circle cx="540" cy="680" r="28" class="ab ink"/>
-</g>
-<text x="540" y="980" text-anchor="middle" font-size="120" font-weight="800" class="t" data-a="fade@{{{{b8}}}}" data-count="{{{{c0}}}}@{{{{c0a}}}}@{{{{c0d}}}}@{{{{c0f}}}}">{{{{c0f}}}}</text>
-<text x="540" y="1050" text-anchor="middle" font-size="40" font-weight="600" class="tm" data-a="fade@{{{{b9}}}}">{{{{t1}}}}</text>
-""", "Rocket")
-
-CARDS["lightbulb"] = wrap(f"""
-{title()}
-<g data-a="pop@{{{{b2}}}}" data-s="pop"><path d="M470 520 A70 70 0 1 1 610 520 L600 560 H480 Z" class="bx ink"/></g>
-<text x="80" y="700" font-size="40" font-weight="600" class="t" data-a="up@{{{{b3}}}}">{{{{t1}}}}</text>
-<text x="80" y="760" font-size="40" font-weight="600" class="t" data-a="up@{{{{b4}}}}">{{{{t2}}}}</text>
-<g data-a="pop@{{{{b7}}}}" data-s="pop"><rect x="240" y="860" width="600" height="100" rx="50" class="ab ink"/><text x="540" y="924" text-anchor="middle" font-size="40" font-weight="800" class="to">{{{{t3}}}}</text></g>
-""", "Lightbulb")
 
 CARDS["introTitle"] = wrap("""
 <g data-a="pop@{{b0}}" data-s="pop"><rect x="340" y="420" width="400" height="80" rx="40" class="ab ink"/><text x="540" y="472" text-anchor="middle" font-size="32" font-weight="800" class="to">{{t0}}</text></g>
@@ -681,11 +534,12 @@ CARDS["mythFact"] = wrap("""
 
 CARDS["quote"] = wrap("""
 <text x="80" y="480" font-size="220" font-weight="800" class="ab" style="stroke:none" data-a="pop@{{b0}}" data-s="pop">{{t0}}</text>
-<text x="80" y="600" font-size="48" font-weight="800" class="t" data-a="up@{{b1}}">{{t1}}</text>
-<text x="80" y="680" font-size="48" font-weight="800" class="t" data-a="up@{{b2}}">{{t2}}</text>
+<text x="80" y="560" font-size="62" font-weight="800" class="t" data-a="up@{{b1}}">{{t1}}</text>
+<text x="80" y="650" font-size="62" font-weight="800" class="t" data-a="up@{{b2}}">{{t2}}</text>
 <path d="M80 740 H220" class="la ink" style="stroke-width:8px" data-a="draw@{{b3}}"/>
-<text x="80" y="840" font-size="36" font-weight="800" class="t" data-a="fade@{{b5}}">{{t3}}</text>
-<text x="80" y="890" font-size="30" font-weight="600" class="tm" data-a="fade@{{b6}}">{{t4}}</text>
+<text x="190" y="835" font-size="36" font-weight="800" class="t" data-a="fade@{{b5}}">{{t3}}</text>
+<text x="190" y="882" font-size="30" font-weight="600" class="tm" data-a="fade@{{b6}}">{{t4}}</text>
+<g data-a="pop@{{b4}}" data-s="pop"><circle cx="125" cy="820" r="28" class="ab ink"/><path d="M80 895 Q84 853 125 849 Q166 853 170 895 Z" class="ab ink"/></g>
 """, "Quote card")
 
 CARDS["proTip"] = wrap("""
@@ -694,7 +548,8 @@ CARDS["proTip"] = wrap("""
 <path d="M240 1920 Q270 1100 540 1060 Q810 1100 840 1920 Z" fill="#4a5059" data-livehide="1"/>
 <rect x="70" y="1280" width="940" height="240" rx="32" class="bx ink" data-a="pop@{{b0}}" data-s="pop"/>
 <g data-a="pop@{{b1}}" data-s="pop"><rect x="110" y="1240" width="240" height="72" rx="36" class="ab ink"/><text x="230" y="1288" text-anchor="middle" font-size="32" font-weight="800" class="to">{{t1}}</text></g>
-<text x="120" y="1420" font-size="40" font-weight="600" class="t" data-a="up@{{b3}}">{{t2}}<tspan font-weight="800">{{t3}}</tspan>{{t4}}</text>
+<text x="235" y="1425" font-size="52" font-weight="600" class="t" data-a="up@{{b3}}">{{t2}}<tspan font-weight="800">{{t3}}</tspan>{{t4}}</text>
+<g class="ink" data-a="pop@{{b2}}" data-s="ding"><circle cx="160" cy="1390" r="38" class="ln"/><path d="M143 1440 H177 M149 1460 H171" class="ln"/></g>
 """, "Pro tip")
 
 CARDS["mistake"] = wrap("""
@@ -711,15 +566,6 @@ CARDS["joinCta"] = wrap("""
 <g data-a="pop@{{b1}}" data-s="pop"><rect x="90" y="520" width="900" height="140" rx="70" class="ab ink"/><text x="540" y="608" text-anchor="middle" font-size="44" font-weight="800" class="to">{{t1}}</text></g>
 <text x="540" y="740" text-anchor="middle" font-size="36" font-weight="600" class="tm" data-a="fade@{{b3}}">{{t2}}</text>
 """, "Join call to action")
-
-CARDS["endScreen"] = wrap("""
-<text x="72" y="320" font-size="48" font-weight="800" class="t" data-a="up@{{b0}}">{{t0}}</text>
-<g data-a="pop@{{b1}}" data-s="pop"><rect x="80" y="370" width="920" height="240" rx="24" fill="#2b2f35"/></g>
-<text x="80" y="660" font-size="34" font-weight="600" class="t" data-a="fade@{{b2}}">{{t2}}</text>
-<g data-a="pop@{{b3}}" data-s="pop"><rect x="80" y="700" width="920" height="240" rx="24" fill="#2b2f35"/></g>
-<text x="80" y="990" font-size="34" font-weight="600" class="t" data-a="fade@{{b4}}">{{t4}}</text>
-<text x="540" y="1080" text-anchor="middle" font-size="40" font-weight="800" class="t" data-a="up@{{b7}}">{{t5}}</text>
-""", "End screen")
 
 CARDS["aiChat"] = wrap("""
 <rect x="70" y="270" width="940" height="800" rx="32" class="bx ink"/>
@@ -739,6 +585,9 @@ CARDS["promptBox"] = wrap(f"""
 <text x="120" y="600" font-size="40" font-weight="600" class="t" data-a="fade@{{{{b4}}}}">{{{{t3}}}}</text>
 <text x="120" y="670" font-size="40" font-weight="600" class="t" data-a="fade@{{{{b5}}}}">{{{{t4}}}}</text>
 <g data-a="pop@{{{{b9}}}}" data-s="ding"><rect x="240" y="940" width="600" height="90" rx="45" class="ab ink"/><text x="540" y="998" text-anchor="middle" font-size="36" font-weight="800" class="to">{{{{t6}}}}</text></g>
+<g data-a="k@{{{{b6}}}}" data-d="300" data-k='[{{"transform":"scale(1)"}},{{"transform":"scale(.92)"}},{{"transform":"scale(1)"}}]'><rect x="710" y="770" width="250" height="80" rx="40" class="ab ink"/><text x="835" y="823" text-anchor="middle" font-size="38" font-weight="800" class="to">{{{{t5}}}}</text></g>
+<circle cx="835" cy="810" r="50" fill="none" stroke="#0b0b0b" stroke-width="6" data-a="ripple@{{{{b7}}}}" data-s="click"/>
+<path d="M0 0 L0 44 L12 33 L20 52 L28 48 L20 30 L36 30 Z" fill="#0b0b0b" stroke="#fff" stroke-width="3" stroke-linejoin="round" data-a="k@{{{{b8}}}}" data-d="800" data-k='[{{"transform":"translate(600px,1000px)"}},{{"transform":"translate(915px,815px)"}}]'/>
 """, "Prompt box")
 
 CARDS["codeEditor"] = wrap("""
@@ -754,94 +603,6 @@ CARDS["codeEditor"] = wrap("""
 <g data-a="pop@{{b10}}" data-s="ding"><rect x="540" y="920" width="400" height="80" rx="40" class="ab"/><text x="740" y="972" text-anchor="middle" font-size="32" font-weight="800" class="to">{{t20}}</text></g>
 """, "Code editor")
 
-CARDS["inbox"] = wrap(f"""
-{title()}
-<rect x="70" y="370" width="940" height="280" rx="24" class="tr"/>
-<text x="110" y="430" font-size="36" font-weight="800" class="t">{{{{t1}}}}</text>
-<g data-a="pop@{{{{b1}}}}" data-s="pop"><rect x="70" y="680" width="940" height="110" rx="22" class="bx ink"/><text x="110" y="748" font-size="36" font-weight="800" class="t">{{{{t2}}}}</text></g>
-<g data-a="pop@{{{{b2}}}}" data-s="pop"><rect x="70" y="810" width="940" height="110" rx="22" class="bx ink"/><text x="110" y="878" font-size="36" font-weight="800" class="t">{{{{t3}}}}</text></g>
-<g data-a="pop@{{{{b3}}}}" data-s="pop"><rect x="70" y="940" width="940" height="110" rx="22" class="bx ink"/><text x="110" y="1008" font-size="36" font-weight="800" class="t">{{{{t4}}}}</text></g>
-""", "Inbox sorter")
-
-CARDS["phoneAlerts"] = wrap("""
-<text x="540" y="320" text-anchor="middle" font-size="48" font-weight="800" class="t" data-a="up@{{b0}}">{{t0}}</text>
-<text x="540" y="380" text-anchor="middle" font-size="48" font-weight="800" class="t" data-a="up@{{b1}}">{{t1}}</text>
-<rect x="250" y="420" width="580" height="640" rx="48" fill="#0b0b0b"/>
-<rect x="268" y="438" width="544" height="604" rx="36" fill="#f4f4f6"/>
-<text x="540" y="540" text-anchor="middle" font-size="56" font-weight="800" fill="#0b0b0b">{{t2}}</text>
-<g data-a="pop@{{b2}}" data-s="pop"><rect x="292" y="580" width="496" height="90" rx="20" fill="#fff"/><text x="320" y="636" font-size="28" font-weight="800" fill="#0b0b0b">{{t3}}</text></g>
-<g data-a="pop@{{b3}}" data-s="pop"><rect x="292" y="690" width="496" height="90" rx="20" fill="#fff"/><text x="320" y="746" font-size="28" font-weight="800" fill="#0b0b0b">{{t5}}</text></g>
-<g data-a="pop@{{b4}}" data-s="pop"><rect x="292" y="800" width="496" height="90" rx="20" fill="#fff"/><text x="320" y="856" font-size="28" font-weight="800" fill="#0b0b0b">{{t7}}</text></g>
-<g data-a="pop@{{b5}}" data-s="ding"><rect x="292" y="910" width="496" height="90" rx="20" fill="#fff"/><text x="320" y="966" font-size="28" font-weight="800" fill="#0b0b0b">{{t9}}</text></g>
-""", "Phone alerts")
-
-CARDS["sheet"] = wrap("""
-<text x="72" y="320" font-size="48" font-weight="800" class="t" data-a="up@{{b0}}">{{t0}}</text>
-<rect x="60" y="360" width="960" height="700" rx="24" class="bx ink"/>
-<text x="90" y="420" font-size="28" font-weight="800" class="t">{{t1}}</text>
-<text x="360" y="420" font-size="28" font-weight="800" class="t">{{t2}}</text>
-<text x="640" y="420" font-size="28" font-weight="800" class="t">{{t3}}</text>
-<text x="90" y="520" font-size="28" font-weight="600" class="t" data-a="fade@{{b1}}">{{t5}}</text>
-<text x="360" y="520" font-size="26" class="t" data-a="fade@{{b2}}">{{t6}}</text>
-<text x="700" y="520" font-size="26" font-weight="800" class="t" data-a="fade@{{b3}}">{{t7}}</text>
-<text x="90" y="620" font-size="28" font-weight="600" class="t" data-a="fade@{{b5}}">{{t8}}</text>
-<text x="360" y="620" font-size="26" class="t" data-a="fade@{{b6}}">{{t9}}</text>
-<text x="700" y="620" font-size="26" font-weight="800" class="t" data-a="fade@{{b7}}">{{t10}}</text>
-<text x="90" y="720" font-size="28" font-weight="600" class="t" data-a="fade@{{b9}}">{{t11}}</text>
-<text x="360" y="720" font-size="26" class="t" data-a="fade@{{b10}}">{{t12}}</text>
-<text x="700" y="720" font-size="26" font-weight="800" class="t" data-a="fade@{{b11}}">{{t13}}</text>
-<text x="90" y="820" font-size="28" font-weight="600" class="t" data-a="fade@{{b13}}">{{t14}}</text>
-<text x="360" y="820" font-size="26" class="t" data-a="fade@{{b14}}">{{t15}}</text>
-<text x="90" y="920" font-size="28" font-weight="600" class="t" data-a="fade@{{b17}}">{{t17}}</text>
-<text x="360" y="920" font-size="26" class="t" data-a="fade@{{b18}}">{{t18}}</text>
-""", "Self-filling sheet")
-
-CARDS["dragDrop"] = wrap("""
-<text x="72" y="320" font-size="48" font-weight="800" class="t" data-a="up@{{b0}}">{{t0}}</text>
-<rect x="70" y="360" width="940" height="700" rx="28" class="bx ink"/>
-<g data-a="pop@{{b1}}" data-s="pop"><rect x="120" y="420" width="840" height="90" rx="18" class="ab ink"/><text x="540" y="476" text-anchor="middle" font-size="32" font-weight="800" class="to">{{t2}}</text></g>
-<g data-a="pop@{{b4}}" data-s="pop"><rect x="120" y="560" width="840" height="90" rx="18" class="bx ink"/><text x="540" y="616" text-anchor="middle" font-size="32" font-weight="800" class="t">{{t5}}</text></g>
-<g data-a="pop@{{b9}}" data-s="pop"><rect x="120" y="700" width="840" height="90" rx="18" class="ab ink"/><text x="540" y="756" text-anchor="middle" font-size="32" font-weight="800" class="to">{{t8}}</text></g>
-<g data-a="pop@{{b8}}" data-s="pop"><rect x="120" y="840" width="840" height="90" rx="18" class="bx ink"/><text x="540" y="896" text-anchor="middle" font-size="32" font-weight="800" class="t">{{t7}}</text></g>
-""", "Drag and drop")
-
-CARDS["tidyDesk"] = wrap("""
-<text x="540" y="320" text-anchor="middle" font-size="48" font-weight="800" class="t" data-a="up@{{b0}}">{{t0}}</text>
-<g data-a="pop@{{b1}}" data-s="pop"><rect x="120" y="370" width="840" height="220" rx="20" class="bx ink"/></g>
-<text x="540" y="640" text-anchor="middle" font-size="48" font-weight="800" class="t" data-a="up@{{b8}}">{{t2}}</text>
-<rect x="80" y="680" width="920" height="360" rx="28" class="bx ink" data-a="pop@{{b9}}" data-s="pop"/>
-<text x="200" y="820" text-anchor="middle" font-size="48" font-weight="800" class="t" data-count="{{c0}}@{{c0a}}@{{c0d}}@{{c0f}}">{{c0f}}</text>
-<text x="540" y="820" text-anchor="middle" font-size="48" font-weight="800" class="t" data-count="{{c1}}@{{c1a}}@{{c1d}}@{{c1f}}">{{c1f}}</text>
-<text x="860" y="820" text-anchor="middle" font-size="48" font-weight="800" class="t" data-count="{{c2}}@{{c2a}}@{{c2d}}@{{c2f}}">{{c2f}}</text>
-""", "Before and after desk")
-
-CARDS["formToCrm"] = wrap(f"""
-{title()}
-<rect x="70" y="370" width="940" height="300" rx="24" class="bx ink"/>
-<text x="110" y="430" font-size="32" font-weight="800" class="t">{{{{t1}}}}</text>
-<text x="110" y="500" font-size="32" font-weight="600" class="t" data-a="fade@{{{{b1}}}}">{{{{t3}}}}</text>
-<text x="110" y="560" font-size="32" font-weight="600" class="t" data-a="fade@{{{{b2}}}}">{{{{t5}}}}</text>
-<rect x="110" y="590" width="400" height="60" rx="16" class="ab ink"/><text x="310" y="630" text-anchor="middle" font-size="28" font-weight="800" class="to">{{{{t6}}}}</text>
-<rect x="70" y="720" width="940" height="320" rx="24" class="bx ink"/>
-<text x="110" y="780" font-size="32" font-weight="800" class="t">{{{{t7}}}}</text>
-<g data-a="pop@{{{{b9}}}}" data-s="ding"><rect x="110" y="820" width="860" height="160" rx="20" class="bx ink"/>
-  <text x="150" y="890" font-size="36" font-weight="800" class="t">{{{{t8}}}}</text>
-  <text x="150" y="940" font-size="28" class="tm">{{{{t9}}}}</text></g>
-""", "Form to CRM")
-
-CARDS["callouts"] = wrap("""
-<rect x="60" y="270" width="960" height="800" rx="28" fill="#fff" stroke="#dcdcdf" stroke-width="3"/>
-<text x="140" y="380" font-size="48" font-weight="800" fill="#0b0b0b">{{t1}}</text>
-<rect x="140" y="460" width="280" height="80" rx="16" fill="#0b0b0b"/>
-<text x="280" y="512" text-anchor="middle" font-size="28" font-weight="600" fill="#fff">{{t2}}</text>
-<g data-a="pop@{{b0}}" data-s="pop"><circle cx="100" cy="364" r="28" class="ab ink"/><text x="100" y="374" text-anchor="middle" font-size="28" font-weight="800" class="to">{{t3}}</text></g>
-<text x="700" y="374" font-size="28" font-weight="800" fill="#0b0b0b" data-a="fade@{{b1}}">{{t4}}</text>
-<g data-a="pop@{{b3}}" data-s="pop"><circle cx="100" cy="500" r="28" class="ab ink"/><text x="100" y="510" text-anchor="middle" font-size="28" font-weight="800" class="to">{{t5}}</text></g>
-<text x="450" y="510" font-size="28" font-weight="800" fill="#0b0b0b" data-a="fade@{{b4}}">{{t6}}</text>
-<g data-a="pop@{{b5}}" data-s="ding"><circle cx="100" cy="700" r="28" class="ab ink"/><text x="100" y="710" text-anchor="middle" font-size="28" font-weight="800" class="to">{{t7}}</text></g>
-<text x="150" y="710" font-size="28" font-weight="800" fill="#0b0b0b" data-a="fade@{{b6}}">{{t8}}</text>
-""", "Page callouts")
-
 needed = [
   "flow","numberedSteps","countUp","screenRec","onCamera","slider","funnel","shapes","orgChart",
   "faceCorner","faceMoves","trigger","ifElse","loop","webhook","schedule","queue","parallel","retry",
@@ -851,6 +612,7 @@ needed = [
   "proTip","mistake","joinCta","endScreen","aiChat","promptBox","codeEditor","inbox","phoneAlerts",
   "sheet","dragDrop","tidyDesk","formToCrm","callouts",
 ]
+CARDS.update({name: wrap(body, label) for name, (body, label) in ART.items()})
 missing = [n for n in needed if n not in CARDS]
 if missing:
     raise SystemExit(f"missing vertical cards: {missing}")
