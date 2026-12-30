@@ -2,7 +2,7 @@ import type {FC} from 'react';
 
 export type TextSlot = {id: string; def: string; role: 'title' | 'text'};
 export type CountSlot = {id: string; to: number; from: number; atMs: number; durMs: number};
-export type BeatSlot = {id: string; ms: number; fx: string; durMs: number};
+export type BeatSlot = {id: string; ms: number; fx: string; durMs: number; count?: number};
 
 export type CardDef = {
   type: string;

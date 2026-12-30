@@ -2,8 +2,8 @@ import React from 'react';
 import {AbsoluteFill, OffthreadVideo, staticFile, useCurrentFrame, interpolate, Easing} from 'remotion';
 import {loadFont} from '@remotion/google-fonts/Inter';
 import KEEP from './keep.json';
-import PLAN from './plan.json';
-import {makeToSrc, durationOf, makeCamAt, Box} from './timing';
+import RAW_PLAN from './plan.json';
+import {makeToOut, planToOut, durationOf, makeCamAt, Box} from './timing';
 import {LIBRARY_TYPES} from './motion/library';
 import {listRows, listWidth, stepRows, roadStops} from './layout';
 
@@ -13,7 +13,7 @@ import {listRows, listWidth, stepRows, roadStops} from './layout';
 const {fontFamily} = loadFont('normal', {weights: ['400', '600', '700', '800'], subsets: ['latin']});
 
 export const FPS = 30;
-const toSrc = makeToSrc(KEEP as number[][]);
+const PLAN = planToOut(RAW_PLAN, makeToOut(KEEP as number[][])); // times are output seconds from here on
 export const DURATION = durationOf(KEEP as number[][]);
 const camAt = makeCamAt(PLAN.cam as [number, string][]);
 
@@ -88,7 +88,7 @@ const bigStat: S = ({t, p}) => (
     {(p.lines || []).map(([line, at]: [string, number], i: number) => (
       <Up key={line} t={t} at={at}><T x={620} y={380 + i * 110} s={96} w={800}>{line}</T></Up>
     ))}
-    {p.stairs && <Draw t={t} at={p.stairs} dur={1.4} color={A} w={10}
+    {p.stairs && <Draw t={t} at={p.stairs} dur={p.to ? Math.min(1.4, Math.max(0.3, p.to - p.stairs - 0.3)) : 1.4} color={A} w={10}
       d="M140 820 H260 V790 H380 V760 H500 V730 H620 V700 H740 V670 H860 V640 H980 V610 H1080" />}
   </>
 );
@@ -210,7 +210,7 @@ const OVERLAY_TYPES: Record<string, React.FC<{t: number; p: any}>> = {name: Name
 // layer="all": everything (used for preview stills).
 // layer="graphics": no face video; the face box is a see-through hole. compose.py fills it with ffmpeg.
 export const Intro: React.FC<{layer?: 'all' | 'graphics'}> = ({layer = 'all'}) => {
-  const t = toSrc(useCurrentFrame() / FPS);
+  const t = useCurrentFrame() / FPS;
   const {box: b, graphic, layout} = camAt(t);
   const hole = `path(evenodd, "M0 0 H1920 V1080 H0 Z ${roundRect(b)}")`;
   const active = (PLAN.scenes as any[]).filter((s) => t >= s.from && t < s.to);

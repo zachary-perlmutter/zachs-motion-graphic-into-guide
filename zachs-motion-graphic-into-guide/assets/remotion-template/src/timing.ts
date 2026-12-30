@@ -20,9 +20,40 @@ export const makeToSrc = (keep: number[][]) => (t: number) => {
   }
   return keep[keep.length - 1][1];
 };
+// Original-video time -> output time. A moment inside a cut lands on the cut.
+export const makeToOut = (keep: number[][]) => (src: number) => {
+  let out = 0;
+  for (const [s, e] of keep) {
+    if (src <= s) return out;
+    if (src < e) return out + src - s;
+    out += e - s;
+  }
+  return out;
+};
+
+// plan.json is written in original-video seconds. Move every time in it to output time once,
+// so motion plays at full length even when a pause cut falls in the middle of it.
+// A new scene type with its own time fields needs them listed here.
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export const planToOut = <T extends {cam: any; overlays?: any; scenes?: any}>(plan: T, toOut: (s: number) => number): T => {
+  const at = (v: any) => (typeof v === 'number' ? toOut(v) : v);
+  const inRow = (i: number) => (row: any) => (Array.isArray(row) ? row.map((v, j) => (j === i ? at(v) : v)) : row);
+  const rows = (i: number) => (list: any) => (Array.isArray(list) ? list.map(inRow(i)) : list);
+  const span = (v: any) => (Array.isArray(v) ? [toOut(v[0]), toOut(v[0] + v[1]) - toOut(v[0])] : v);
+  const times = (list: any) => (Array.isArray(list) ? list.map(at) : list);
+  const FIELDS: Record<string, (v: any) => any> = {
+    from: at, to: at, start: at, at, underline: at, stairs: at, road: at, axis: at,
+    title: inRow(1), label: inRow(1), goal: inRow(1), note: inRow(1),
+    chips: rows(1), lines: rows(1), stops: rows(1), items: rows(1), bars: rows(2),
+    progress: span, countAt: times, beats: times,
+  };
+  const convert = (o: any) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, FIELDS[k] ? FIELDS[k](v) : v]));
+  return {...plan, cam: rows(0)(plan.cam), overlays: (plan.overlays || []).map(convert), scenes: (plan.scenes || []).map(convert)};
+};
+
 export const durationOf = (keep: number[][]) => keep.reduce((n, [s, e]) => n + e - s, 0);
 
-// Where the face box is at original time t. graphic = a graphic fills the rest of the screen.
+// Where the face box is at time t (same clock as the cam list). graphic = a graphic fills the rest of the screen.
 export const makeCamAt = (cam: [number, string][]) => {
   const list = cam.map(([at, name]) => [at, name, BOXES[name]] as [number, string, Box]);
   return (t: number) => {

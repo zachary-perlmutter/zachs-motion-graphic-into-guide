@@ -5,10 +5,10 @@ Every card in `assets/motion-samples.html` has a scene type you can drop into `s
 ## How a library scene plays
 
 - `from` / `to`: when the scene is on screen (original-video seconds).
-- The sample motion starts at `start`. If you omit `start`, it starts at `from`. Built-in delays (a box that pops 0.5s into the sample) are measured from `start`.
+- The sample motion starts at `start`. If you omit `start`, it starts at `from`. Built-in delays (a box that pops 0.5s into the sample) are measured from `start` in finished-video time, so a pause cut never skips part of a graphic.
 - `title`: replaces the headline.
 - `texts`: array of strings, index-aligned with the defaults below. A shorter array overrides only the leading slots. Each entry replaces that text exactly, including a leading space on slots that are a tail after a bold number.
-- `counts`: the numbers that count up (or down), in order. `countFrom`, `countAt` (original-video seconds), and `countDur` (seconds) override the start value, the moment the count begins, and how long it takes.
+- `counts`: the numbers that count up (or down), in order. `countFrom`, `countAt` (original-video seconds), and `countDur` (seconds) override the start value, the moment the count begins, and how long it takes. In `barChart`, `leaderboard`, and `donut`, the bars and the ring are sized from these numbers (the donut is a percent, 0-100).
 - `beats`: optional array of original-video seconds, one per animated element in the order they appear in the sample. Omit it to keep the sample's stagger. `null` in a slot keeps that element's sample delay.
 - `fit`: `"auto"` (default) scales the card so it stays out of the face box. `corner` keeps clear of x>1150, y>540. `right` keeps clear of x>860. `"none"` leaves the full 1600×900 sample (the face box may cover a corner). Cards that already sit outside the corner box are not scaled on `corner`.
 - `faceCorner` and `onCamera` / `proTip` draw a gray stand-in for the camera in the gallery. In a real edit the stand-in is hidden and the footage shows through. `onCamera` and `proTip` are overlays: they render on top of a full-screen face (`cam` layout `full`). Other scenes render only while the face is in `corner` or `right`, same as the original intro scenes.
@@ -679,7 +679,7 @@ Beats: 23 (first `up` at 0.00s, last `fade` at 0.70s).
 
 ### `leaderboard` — Leaderboard
 
-Ranked rows. Bars grow to show who wins. About 2.8s. Face: corner, already clear.
+Ranked rows. Bars grow to show who wins. About 2.8s. Face: corner, auto-scaled to clear the face.
 
 Text slots:
 

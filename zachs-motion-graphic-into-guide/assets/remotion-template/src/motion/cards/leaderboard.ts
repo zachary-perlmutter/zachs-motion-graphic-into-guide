@@ -6,7 +6,7 @@ const card = {
   "look": "Ranked rows. Bars grow to show who wins.",
   "section": "Data and numbers",
   "overlay": false,
-  "clearsCorner": true,
+  "clearsCorner": false,
   "clearsRight": false,
   "fit": "auto",
   "seconds": 2.8,
@@ -128,8 +128,9 @@ const card = {
     {
       "id": "b3",
       "ms": 550.0,
-      "fx": "wipe",
-      "durMs": 600.0
+      "fx": "grow",
+      "durMs": 600.0,
+      "count": 0
     },
     {
       "id": "b4",
@@ -152,8 +153,9 @@ const card = {
     {
       "id": "b7",
       "ms": 800.0,
-      "fx": "wipe",
-      "durMs": 600.0
+      "fx": "grow",
+      "durMs": 600.0,
+      "count": 1
     },
     {
       "id": "b8",
@@ -176,8 +178,9 @@ const card = {
     {
       "id": "b11",
       "ms": 1050.0,
-      "fx": "wipe",
-      "durMs": 600.0
+      "fx": "grow",
+      "durMs": 600.0,
+      "count": 2
     },
     {
       "id": "b12",
@@ -200,8 +203,9 @@ const card = {
     {
       "id": "b15",
       "ms": 1300.0,
-      "fx": "wipe",
-      "durMs": 600.0
+      "fx": "grow",
+      "durMs": 600.0,
+      "count": 3
     },
     {
       "id": "b16",
@@ -224,8 +228,9 @@ const card = {
     {
       "id": "b19",
       "ms": 1550.0,
-      "fx": "wipe",
-      "durMs": 600.0
+      "fx": "grow",
+      "durMs": 600.0,
+      "count": 4
     },
     {
       "id": "b20",
@@ -234,7 +239,7 @@ const card = {
       "durMs": 500.0
     }
   ],
-  "svg": "<svg viewBox=\"0 0 1600 900\" role=\"img\" aria-label=\"Leaderboard of lead sources: YouTube first with 312\">\n<style>.sb{fill:#fff}.fr{fill:#0a5cd8}.tr{fill:#dddddd}.tn{fill:#9dbeef}.bx{fill:#fff;stroke:#6b6b6b;stroke-width:3px;stroke-linejoin:round}.ab{fill:#0a5cd8;stroke:none;stroke-linejoin:round}.ln,.la,.lo{fill:none;stroke-width:4px;stroke-linecap:round;stroke-linejoin:round}.ln{stroke:#0b0b0b}.la{stroke:#0a5cd8}.lo{stroke:#fff}.t{fill:#0b0b0b}.tm{fill:#6b6b6b}.to,.fo{fill:#fff}text{font-family:Inter,sans-serif}[data-a]{transform-box:fill-box;transform-origin:center}.wl{transform-origin:left center}</style><rect width=\"1600\" height=\"900\" class=\"sb\" />\n<text x=\"800\" y=\"150\" text-anchor=\"middle\" font-size=\"62\" font-weight=\"800\" class=\"t\" data-a=\"up@{{b0}}\">{{t0}}</text>\n<g data-a=\"pop@{{b1}}\" data-s=\"pop\"><circle cx=\"180\" cy=\"270\" r=\"34\" class=\"ab ink\" /><text x=\"180\" y=\"284\" text-anchor=\"middle\" font-size=\"38\" font-weight=\"800\" class=\"to\">{{t1}}</text></g>\n<text x=\"250\" y=\"284\" font-size=\"40\" font-weight=\"600\" class=\"t\" data-a=\"fade@{{b2}}\">{{t2}}</text>\n<rect x=\"560\" y=\"242\" width=\"760\" height=\"56\" rx=\"18\" class=\"ab ink wl\" data-a=\"wipe@{{b3}}\" data-d=\"600\" />\n<text x=\"1344\" y=\"284\" font-size=\"40\" font-weight=\"800\" class=\"t\" data-a=\"fade@{{b4}}\" data-count=\"{{c0}}@{{c0a}}@{{c0d}}@{{c0f}}\">{{c0f}}</text>\n<g data-a=\"pop@{{b5}}\" data-s=\"pop\"><circle cx=\"180\" cy=\"385\" r=\"34\" class=\"bx ink\" /><text x=\"180\" y=\"399\" text-anchor=\"middle\" font-size=\"38\" font-weight=\"800\" class=\"t\">{{t3}}</text></g>\n<text x=\"250\" y=\"399\" font-size=\"40\" font-weight=\"600\" class=\"t\" data-a=\"fade@{{b6}}\">{{t4}}</text>\n<rect x=\"560\" y=\"357\" width=\"585\" height=\"56\" rx=\"18\" class=\"tr wl\" data-a=\"wipe@{{b7}}\" data-d=\"600\" />\n<text x=\"1169\" y=\"399\" font-size=\"40\" font-weight=\"800\" class=\"t\" data-a=\"fade@{{b8}}\" data-count=\"{{c1}}@{{c1a}}@{{c1d}}@{{c1f}}\">{{c1f}}</text>\n<g data-a=\"pop@{{b9}}\" data-s=\"pop\"><circle cx=\"180\" cy=\"500\" r=\"34\" class=\"bx ink\" /><text x=\"180\" y=\"514\" text-anchor=\"middle\" font-size=\"38\" font-weight=\"800\" class=\"t\">{{t5}}</text></g>\n<text x=\"250\" y=\"514\" font-size=\"40\" font-weight=\"600\" class=\"t\" data-a=\"fade@{{b10}}\">{{t6}}</text>\n<rect x=\"560\" y=\"472\" width=\"438\" height=\"56\" rx=\"18\" class=\"tr wl\" data-a=\"wipe@{{b11}}\" data-d=\"600\" />\n<text x=\"1022\" y=\"514\" font-size=\"40\" font-weight=\"800\" class=\"t\" data-a=\"fade@{{b12}}\" data-count=\"{{c2}}@{{c2a}}@{{c2d}}@{{c2f}}\">{{c2f}}</text>\n<g data-a=\"pop@{{b13}}\" data-s=\"pop\"><circle cx=\"180\" cy=\"615\" r=\"34\" class=\"bx ink\" /><text x=\"180\" y=\"629\" text-anchor=\"middle\" font-size=\"38\" font-weight=\"800\" class=\"t\">{{t7}}</text></g>\n<text x=\"250\" y=\"629\" font-size=\"40\" font-weight=\"600\" class=\"t\" data-a=\"fade@{{b14}}\">{{t8}}</text>\n<rect x=\"560\" y=\"587\" width=\"234\" height=\"56\" rx=\"18\" class=\"tr wl\" data-a=\"wipe@{{b15}}\" data-d=\"600\" />\n<text x=\"818\" y=\"629\" font-size=\"40\" font-weight=\"800\" class=\"t\" data-a=\"fade@{{b16}}\" data-count=\"{{c3}}@{{c3a}}@{{c3d}}@{{c3f}}\">{{c3f}}</text>\n<g data-a=\"pop@{{b17}}\" data-s=\"pop\"><circle cx=\"180\" cy=\"730\" r=\"34\" class=\"bx ink\" /><text x=\"180\" y=\"744\" text-anchor=\"middle\" font-size=\"38\" font-weight=\"800\" class=\"t\">{{t9}}</text></g>\n<text x=\"250\" y=\"744\" font-size=\"40\" font-weight=\"600\" class=\"t\" data-a=\"fade@{{b18}}\">{{t10}}</text>\n<rect x=\"560\" y=\"702\" width=\"132\" height=\"56\" rx=\"18\" class=\"tr wl\" data-a=\"wipe@{{b19}}\" data-d=\"600\" />\n<text x=\"716\" y=\"744\" font-size=\"40\" font-weight=\"800\" class=\"t\" data-a=\"fade@{{b20}}\" data-count=\"{{c4}}@{{c4a}}@{{c4d}}@{{c4f}}\">{{c4f}}</text>\n</svg>"
+  "svg": "<svg viewBox=\"0 0 1600 900\" role=\"img\" aria-label=\"Leaderboard of lead sources: YouTube first with 312\">\n<style>.sb{fill:#fff}.fr{fill:#0a5cd8}.tr{fill:#dddddd}.tn{fill:#9dbeef}.bx{fill:#fff;stroke:#6b6b6b;stroke-width:3px;stroke-linejoin:round}.ab{fill:#0a5cd8;stroke:none;stroke-linejoin:round}.ln,.la,.lo{fill:none;stroke-width:4px;stroke-linecap:round;stroke-linejoin:round}.ln{stroke:#0b0b0b}.la{stroke:#0a5cd8}.lo{stroke:#fff}.t{fill:#0b0b0b}.tm{fill:#6b6b6b}.to,.fo{fill:#fff}text{font-family:Inter,sans-serif}[data-a]{transform-box:fill-box;transform-origin:center}.wl{transform-origin:left center}</style><rect width=\"1600\" height=\"900\" class=\"sb\" />\n<text x=\"800\" y=\"150\" text-anchor=\"middle\" font-size=\"62\" font-weight=\"800\" class=\"t\" data-a=\"up@{{b0}}\">{{t0}}</text>\n<g data-a=\"pop@{{b1}}\" data-s=\"pop\"><circle cx=\"180\" cy=\"270\" r=\"34\" class=\"ab ink\" /><text x=\"180\" y=\"284\" text-anchor=\"middle\" font-size=\"38\" font-weight=\"800\" class=\"to\">{{t1}}</text></g>\n<text x=\"250\" y=\"284\" font-size=\"40\" font-weight=\"600\" class=\"t\" data-a=\"fade@{{b2}}\">{{t2}}</text>\n<rect x=\"560\" y=\"242\" width=\"760\" height=\"56\" rx=\"18\" class=\"ab ink\" data-a=\"grow@{{b3}}\" data-d=\"600\" data-bar=\"0,760,560,242,56,18\" />\n<text x=\"1344\" y=\"284\" font-size=\"40\" font-weight=\"800\" class=\"t\" data-a=\"fade@{{b4}}\" data-count=\"{{c0}}@{{c0a}}@{{c0d}}@{{c0f}}\" data-ride=\"0\">{{c0f}}</text>\n<g data-a=\"pop@{{b5}}\" data-s=\"pop\"><circle cx=\"180\" cy=\"385\" r=\"34\" class=\"bx ink\" /><text x=\"180\" y=\"399\" text-anchor=\"middle\" font-size=\"38\" font-weight=\"800\" class=\"t\">{{t3}}</text></g>\n<text x=\"250\" y=\"399\" font-size=\"40\" font-weight=\"600\" class=\"t\" data-a=\"fade@{{b6}}\">{{t4}}</text>\n<rect x=\"560\" y=\"357\" width=\"585\" height=\"56\" rx=\"18\" class=\"tr\" data-a=\"grow@{{b7}}\" data-d=\"600\" data-bar=\"1,760,560,357,56,18\" />\n<text x=\"1169\" y=\"399\" font-size=\"40\" font-weight=\"800\" class=\"t\" data-a=\"fade@{{b8}}\" data-count=\"{{c1}}@{{c1a}}@{{c1d}}@{{c1f}}\" data-ride=\"1\">{{c1f}}</text>\n<g data-a=\"pop@{{b9}}\" data-s=\"pop\"><circle cx=\"180\" cy=\"500\" r=\"34\" class=\"bx ink\" /><text x=\"180\" y=\"514\" text-anchor=\"middle\" font-size=\"38\" font-weight=\"800\" class=\"t\">{{t5}}</text></g>\n<text x=\"250\" y=\"514\" font-size=\"40\" font-weight=\"600\" class=\"t\" data-a=\"fade@{{b10}}\">{{t6}}</text>\n<rect x=\"560\" y=\"472\" width=\"438\" height=\"56\" rx=\"18\" class=\"tr\" data-a=\"grow@{{b11}}\" data-d=\"600\" data-bar=\"2,760,560,472,56,18\" />\n<text x=\"1022\" y=\"514\" font-size=\"40\" font-weight=\"800\" class=\"t\" data-a=\"fade@{{b12}}\" data-count=\"{{c2}}@{{c2a}}@{{c2d}}@{{c2f}}\" data-ride=\"2\">{{c2f}}</text>\n<g data-a=\"pop@{{b13}}\" data-s=\"pop\"><circle cx=\"180\" cy=\"615\" r=\"34\" class=\"bx ink\" /><text x=\"180\" y=\"629\" text-anchor=\"middle\" font-size=\"38\" font-weight=\"800\" class=\"t\">{{t7}}</text></g>\n<text x=\"250\" y=\"629\" font-size=\"40\" font-weight=\"600\" class=\"t\" data-a=\"fade@{{b14}}\">{{t8}}</text>\n<rect x=\"560\" y=\"587\" width=\"234\" height=\"56\" rx=\"18\" class=\"tr\" data-a=\"grow@{{b15}}\" data-d=\"600\" data-bar=\"3,760,560,587,56,18\" />\n<text x=\"818\" y=\"629\" font-size=\"40\" font-weight=\"800\" class=\"t\" data-a=\"fade@{{b16}}\" data-count=\"{{c3}}@{{c3a}}@{{c3d}}@{{c3f}}\" data-ride=\"3\">{{c3f}}</text>\n<g data-a=\"pop@{{b17}}\" data-s=\"pop\"><circle cx=\"180\" cy=\"730\" r=\"34\" class=\"bx ink\" /><text x=\"180\" y=\"744\" text-anchor=\"middle\" font-size=\"38\" font-weight=\"800\" class=\"t\">{{t9}}</text></g>\n<text x=\"250\" y=\"744\" font-size=\"40\" font-weight=\"600\" class=\"t\" data-a=\"fade@{{b18}}\">{{t10}}</text>\n<rect x=\"560\" y=\"702\" width=\"132\" height=\"56\" rx=\"18\" class=\"tr\" data-a=\"grow@{{b19}}\" data-d=\"600\" data-bar=\"4,760,560,702,56,18\" />\n<text x=\"716\" y=\"744\" font-size=\"40\" font-weight=\"800\" class=\"t\" data-a=\"fade@{{b20}}\" data-count=\"{{c4}}@{{c4a}}@{{c4d}}@{{c4f}}\" data-ride=\"4\">{{c4f}}</text>\n</svg>"
 } satisfies CardDef;
 
 export default card;

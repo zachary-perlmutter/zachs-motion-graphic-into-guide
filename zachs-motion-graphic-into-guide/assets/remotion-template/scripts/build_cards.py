@@ -18,7 +18,7 @@ TEMPLATE = ROOT / "zachs-motion-graphic-into-guide" / "assets" / "remotion-templ
 CARDS = TEMPLATE / "src" / "motion" / "cards"
 CATALOG = ROOT / "zachs-motion-graphic-into-guide" / "references" / "scene-catalog.md"
 
-DUR = {"fade": 500, "up": 700, "pop": 450, "draw": 700, "wipe": 450, "ripple": 600}
+DUR = {"fade": 500, "up": 700, "pop": 450, "draw": 700, "wipe": 450, "ripple": 600, "grow": 700, "ring": 1600}
 
 TYPE_BY_NAME = {
     "Flow diagram": "flow",
@@ -194,6 +194,9 @@ def preprocess(svg: str) -> str:
         .replace("#febc2e", "#a3a3a3")
         .replace("#28c840", "#6b6b6b")
         .replace("ui-monospace,Menlo,Consolas,monospace", "Inter,sans-serif")
+        # page-only CSS variables do not exist in Remotion
+        .replace("var(--acc)", "#0a5cd8")
+        .replace("var(--sm)", "#6b6b6b")
     )
     return svg
 
@@ -371,7 +374,7 @@ def key_offsets(keys):
 
 def shown_range(beat):
     dly, dur, fx = beat["ms"], beat["durMs"], beat["fx"]
-    if fx in ("fade", "up", "pop", "draw", "wipe"):
+    if fx in ("fade", "up", "pop", "draw", "wipe", "grow", "ring"):
         return (dly + dur * 0.4, None)
     if fx == "ripple":
         return (dly + dur * 0.05, dly + dur * 0.65)
@@ -459,6 +462,9 @@ def tokenize(root: ET.Element):
                 keys = json.loads(el.get("data-k"))
             bi = len(beats)
             beats.append({"id": f"b{bi}", "ms": float(ms), "fx": fx, "durMs": dur, "keys": keys})
+            link = el.get("data-ring") or (el.get("data-bar") or "").split(",")[0]
+            if link:
+                beats[-1]["count"] = int(link)
             el.set("data-a", f"{fx}@{{{{b{bi}}}}}")
         dc = el.get("data-count")
         if dc:
@@ -547,6 +553,9 @@ def build_card(type_name, name, look, section, svg):
     # off the hole the footage sits in.
     if type_name == "faceCorner":
         corner = True
+    # Bars change size with the numbers, so custom data could reach the face box.
+    if type_name == "leaderboard":
+        corner = False
     texts, counts, beats, title_index = tokenize(root)
     style = ET.Element("style")
     style.text = CSS
@@ -558,9 +567,11 @@ def build_card(type_name, name, look, section, svg):
             still = count_end
     seconds = max(2.8, round((end + 500) / 1000, 2))
     # drop parsed keyframes from the shipped beats
-    beat_out = [{"id": b["id"], "ms": b["ms"], "fx": b["fx"], "durMs": b["durMs"]} for b in beats]
+    beat_out = [{k: v for k, v in b.items() if k != "keys"} for b in beats]
     text_out = [{"id": t["id"], "def": t["def"], "role": t["role"]} for t in texts]
     serialized = ET.tostring(root, encoding="unicode")
+    if "var(--" in serialized:
+        raise ValueError(f"{type_name}: CSS variable has no value in Remotion")
     # prove data-k still parses after serialization
     for el in root.iter():
         if el.get("data-k"):
@@ -703,10 +714,10 @@ def write_catalog(cards):
     lines.append("## How a library scene plays")
     lines.append("")
     lines.append("- `from` / `to`: when the scene is on screen (original-video seconds).")
-    lines.append("- The sample motion starts at `start`. If you omit `start`, it starts at `from`. Built-in delays (a box that pops 0.5s into the sample) are measured from `start`.")
+    lines.append("- The sample motion starts at `start`. If you omit `start`, it starts at `from`. Built-in delays (a box that pops 0.5s into the sample) are measured from `start` in finished-video time, so a pause cut never skips part of a graphic.")
     lines.append("- `title`: replaces the headline.")
     lines.append("- `texts`: array of strings, index-aligned with the defaults below. A shorter array overrides only the leading slots. Each entry replaces that text exactly, including a leading space on slots that are a tail after a bold number.")
-    lines.append("- `counts`: the numbers that count up (or down), in order. `countFrom`, `countAt` (original-video seconds), and `countDur` (seconds) override the start value, the moment the count begins, and how long it takes.")
+    lines.append("- `counts`: the numbers that count up (or down), in order. `countFrom`, `countAt` (original-video seconds), and `countDur` (seconds) override the start value, the moment the count begins, and how long it takes. In `barChart`, `leaderboard`, and `donut`, the bars and the ring are sized from these numbers (the donut is a percent, 0-100).")
     lines.append("- `beats`: optional array of original-video seconds, one per animated element in the order they appear in the sample. Omit it to keep the sample's stagger. `null` in a slot keeps that element's sample delay.")
     lines.append("- `fit`: `\"auto\"` (default) scales the card so it stays out of the face box. `corner` keeps clear of x>1150, y>540. `right` keeps clear of x>860. `\"none\"` leaves the full 1600×900 sample (the face box may cover a corner). Cards that already sit outside the corner box are not scaled on `corner`.")
     lines.append("- `faceCorner` and `onCamera` / `proTip` draw a gray stand-in for the camera in the gallery. In a real edit the stand-in is hidden and the footage shows through. `onCamera` and `proTip` are overlays: they render on top of a full-screen face (`cam` layout `full`). Other scenes render only while the face is in `corner` or `right`, same as the original intro scenes.")
@@ -725,13 +736,13 @@ def write_catalog(cards):
          '{"type":"bigNumber","from":2.6,"to":7.9,"label":["Made in my career",3.05],"prefix":"$","value":750000,"at":2.84,"underline":4.0,"chips":[["Software",5.48],["Automations",6.08,true]]}'),
         ("bigStat", "One huge stat, two lines, and a rising stair line.",
          '{"type":"bigStat","from":12.8,"to":16.2,"value":"1%","at":13.58,"lines":[["better",14.28],["every day",14.64]],"stairs":14.7}'),
-        ("roadmap", "A road, three stops, and a goal flag.",
+        ("roadmap", "A road, stops, and a goal flag. Three stops use the original spots. More stops spread along the same road, leaving the end for the flag.",
          '{"type":"roadmap","from":16.2,"to":27,"title":["Your roadmap",18.9],"road":19.24,"progress":[22.4,3.7],"stops":[["Start",19.3],["Tools",20.7],["Automations",21.9]],"goal":["First client",26.14]}'),
         ("bars", "Bars that grow from a shared baseline. Height is pixels, max about 360.",
          '{"type":"bars","from":27,"to":31.4,"title":["Your first client pays",27.1],"axis":27.2,"bars":[["$5K",120,27.86],["$10K",240,28.36],["$15K",360,29.08,true]],"note":["per job",29.7]}'),
-        ("list", "Up to four rows. Use with the face box on the right.",
+        ("list", "Rows on the left. Use with the face box on the right. Four rows use the original spacing. More rows shrink to fit the frame and stay left of x=860.",
          '{"type":"list","from":35,"to":40.3,"title":["The tools",35.4],"items":[["Grok",37.2],["Claude",37.9,true],["ChatGPT",38.8]]}'),
-        ("steps", "Up to four numbered steps.",
+        ("steps", "Numbered steps. Four steps use the original spacing. More steps shrink to fit the frame.",
          '{"type":"steps","from":40.3,"to":48.4,"title":["Level up",40.4],"items":[["Know the tools",40.52],["Use the tools",41.66],["Make it a superpower",44.84],["Learn the connectors",46.96]]}'),
     ]
     for typ, look, ex in legacy_docs:

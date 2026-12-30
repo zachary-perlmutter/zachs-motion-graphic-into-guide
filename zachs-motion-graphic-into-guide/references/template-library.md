@@ -35,6 +35,9 @@ Group cards under `<h2>Section</h2>`. IDs inside a card must be unique on the pa
   - Note: `fade`/`pop` animate opacity to 1, which overrides an inline `opacity`. For see-through shapes, use a tint color instead of opacity.
 - `data-d="ms"` duration override. `data-s="pop|whoosh|click|ding|tick"` sound (sound is off by default).
 - `data-count="to@ms@dur[@from]"` on `<text>` counts numbers.
+- `data-bar="count,maxLength,x,base,thickness,radius"` with `data-a="grow@ms"` sizes a bar from the card's Nth number (path = up, rect = right). `data-ride="N"` on the number makes it follow the bar. `data-ring="N"` with `data-a="ring@ms"` fills a ring to that percent.
+- `data-strike="textId"` on a `<path>` crosses out that text at its real width.
+- An arrow drawn as one path (`line M head`) draws the line first, then the head.
 - `data-along="pathId@ms@dur"` on `<circle>` moves it along a path.
 - `data-cam='[[t,x,y,w,h],...]'` moves a face-cam box (see "Face that moves").
 - `data-fit="textId"` on a `<rect>` sizes it around that text with padding.

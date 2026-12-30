@@ -14,7 +14,7 @@ import {openBrowser, selectComposition, renderStill, renderMedia} from '@remotio
 import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs';
-import {makeToSrc, makeCamAt} from './src/timing.ts';
+import {makeToOut, planToOut, makeCamAt} from './src/timing.ts';
 import {
   needsGraphics, planPieces, evenBox, boxRuns, fitFilter,
   extractExact, overlayExact, concatPieces, loudnormFile, packetCount,
@@ -69,11 +69,11 @@ if (!noVideo && classic) {
 
 if (!noVideo && !classic) {
   const keep = JSON.parse(fs.readFileSync('src/keep.json', 'utf8'));
-  const plan = JSON.parse(fs.readFileSync('src/plan.json', 'utf8'));
-  const toSrc = makeToSrc(keep), camAt = makeCamAt(plan.cam);
+  const plan = planToOut(JSON.parse(fs.readFileSync('src/plan.json', 'utf8')), makeToOut(keep));
+  const camAt = makeCamAt(plan.cam);
   const fps = comp.fps, W = comp.width, H = comp.height;
   const flags = [];
-  for (let f = 0; f < n; f++) flags.push(needsGraphics(toSrc(f / fps), camAt, plan));
+  for (let f = 0; f < n; f++) flags.push(needsGraphics(f / fps, camAt, plan));
   const pieces = planPieces(flags);
   const gfxFrames = flags.filter(Boolean).length;
   console.log(`encoder ${encoder}; ${pieces.length} pieces, ${gfxFrames}/${n} graphics frames`);
@@ -106,7 +106,7 @@ if (!noVideo && !classic) {
       const rendered = packetCount(gfx);
       if (rendered !== count) throw new Error(`graphics ${piece.start}-${piece.end} rendered ${rendered} frames, wanted ${count}`);
       extractExact({src: raw, start: piece.start, end: piece.end, fps, dest: face, venc});
-      const runs = boxRuns(piece.start, piece.end, (f) => evenBox(camAt(toSrc(f / fps)).box, W, H));
+      const runs = boxRuns(piece.start, piece.end, (f) => evenBox(camAt(f / fps).box, W, H));
       for (const run of runs) {
         const dest = path.join(dir, `p${String(pi++).padStart(4, '0')}.mp4`);
         const local0 = run.start - piece.start;

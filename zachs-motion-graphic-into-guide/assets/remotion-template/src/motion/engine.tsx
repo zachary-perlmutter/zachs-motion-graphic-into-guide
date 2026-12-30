@@ -44,7 +44,10 @@ export function fillCard(card: CardDef, p: Record<string, unknown>, start: numbe
   });
   const counts = Array.isArray(p.counts) ? (p.counts as unknown[]) : [];
   const countFrom = Array.isArray(p.countFrom) ? (p.countFrom as unknown[]) : [];
-  const countAt = Array.isArray(p.countAt) ? (p.countAt as unknown[]) : [];
+  const beats = Array.isArray(p.beats) ? (p.beats as unknown[]) : [];
+  // A bar or ring and its number share one clock: moving either moves both.
+  const linked = card.counts.map((_, i) => beats[card.beats.findIndex((b) => b.count === i)]);
+  const countAt = card.counts.map((_, i) => (Array.isArray(p.countAt) ? (p.countAt as unknown[])[i] : null) ?? linked[i]);
   const countDur = Array.isArray(p.countDur) ? (p.countDur as unknown[]) : [];
   card.counts.forEach((slot, i) => {
     const to = counts[i] != null ? counts[i] : slot.to;
@@ -56,7 +59,6 @@ export function fillCard(card: CardDef, p: Record<string, unknown>, start: numbe
     svg = svg.split(`{{${slot.id}d}}`).join(String(durMs));
     svg = svg.split(`{{${slot.id}}}`).join(String(to));
   });
-  const beats = Array.isArray(p.beats) ? (p.beats as unknown[]) : [];
   card.beats.forEach((slot, i) => {
     const abs = beats[i];
     const ms = abs == null ? slot.ms : Math.round((Number(abs) - start) * 1000);
@@ -91,13 +93,61 @@ function fitText(root: Element) {
   });
 }
 
+// "Line, then arrowhead" in one path would draw both pieces at once.
+// Split it so the head waits for its line. Safe to run twice.
+function splitDraw(root: Element) {
+  root.querySelectorAll<SVGPathElement>('path[data-a^="draw@"]').forEach((el) => {
+    const subs = (el.getAttribute('d') || '').trim().split(/\s*(?=M)/);
+    if (subs.length < 2) return;
+    const at = Number((el.dataset.a || '').split('@')[1]);
+    const dur = Number(el.dataset.d || DUR.draw);
+    let shaft: SVGPathElement | null = null;
+    let end = {x: 0, y: 0};
+    let last: SVGPathElement = el;
+    subs.forEach((d, i) => {
+      const n = i ? (el.cloneNode(false) as SVGPathElement) : el;
+      if (i) {
+        n.removeAttribute('id');
+        last.after(n);
+        last = n;
+      }
+      n.setAttribute('d', d);
+      const v = (d.match(/-?\d*\.?\d+/g) || []).map(Number);
+      const head = shaft && /^M[^A-Z]*L[^A-Z]*L[^A-Z]*$/.test(d) && v.length === 6 && Math.hypot(v[2] - end.x, v[3] - end.y) < 8;
+      if (head && shaft) {
+        shaft.dataset.d = String(dur * 0.75);
+        n.dataset.a = `draw@${at + dur * 0.7}`;
+        n.dataset.d = String(dur * 0.3);
+      } else {
+        n.dataset.a = `draw@${at}`;
+        n.dataset.d = String(dur);
+        shaft = n;
+        end = n.getPointAtLength(n.getTotalLength());
+      }
+    });
+  });
+}
+
+function strikeText(root: Element) {
+  root.querySelectorAll<SVGPathElement>('[data-strike]').forEach((el) => {
+    const target = root.querySelector<SVGGraphicsElement>('#' + CSS.escape(el.dataset.strike || ''));
+    if (!target) return;
+    const b = target.getBBox();
+    const y = b.y + b.height * 0.55;
+    el.setAttribute('d', `M${b.x - 15} ${y} H${b.x + b.width + 15}`);
+  });
+}
+
 function setup(root: Element) {
+  splitDraw(root);
+  strikeText(root);
   root.querySelectorAll<SVGElement>('[data-a]').forEach((el) => {
     el.getAnimations().forEach((a) => a.cancel());
     const spec = el.dataset.a || '';
     const at = spec.indexOf('@');
     const fx = spec.slice(0, at);
     const delay = Number(spec.slice(at + 1));
+    if (fx === 'grow' || fx === 'ring') return; // sized by applyLinked()
     if (fx === 'draw') {
       if (!el.hasAttribute('pathLength')) el.setAttribute('pathLength', '1');
       el.style.strokeDasharray = '1';
@@ -115,10 +165,37 @@ function setup(root: Element) {
 }
 
 function countValue(from: number, to: number, start: number, dur: number, now: number) {
-  if (now <= start || dur <= 0) return Math.round(from);
-  const p = Math.min(1, (now - start) / dur);
-  const eased = 1 - (1 - p) ** 3;
-  return Math.round(from + (to - from) * eased);
+  if (now <= start) return from;
+  const p = dur > 0 ? Math.min(1, (now - start) / dur) : 1;
+  return from + (to - from) * (1 - (1 - p) ** 3);
+}
+
+// Bars, rings, and the labels riding on them are sized from the card's own numbers.
+// data-bar="count,maxLength,x,base,thickness,radius"
+function applyLinked(root: Element, ms: number) {
+  const counts = [...root.querySelectorAll<SVGElement>('[data-count]')].map((e) => {
+    const [to, at, dur, from = 0] = (e.dataset.count || '').split('@').map(Number);
+    return {to, at, dur, from};
+  });
+  const value = (i: number) => Math.max(0, countValue(counts[i].from, counts[i].to, counts[i].at, counts[i].dur, ms));
+  const bars = [...root.querySelectorAll<SVGElement>('[data-bar]')].map((el) => ({el, v: (el.dataset.bar || '').split(',').map(Number)}));
+  const top = Math.max(1, ...bars.map(({v}) => Math.max(counts[v[0]].to, counts[v[0]].from)));
+  bars.forEach(({el, v: [i, max, x, y, w, r0]}) => {
+    const len = ms < counts[i].at ? 0 : (value(i) / top) * max;
+    const label = root.querySelector(`[data-ride="${i}"]`);
+    if (el.tagName === 'rect') {
+      el.setAttribute('width', String(len));
+      label?.setAttribute('x', String(x + len + 24));
+    } else {
+      const r = Math.min(r0, len);
+      const t = y - len;
+      el.setAttribute('d', `M${x} ${y} V${t + r} Q${x} ${t} ${x + r0} ${t} H${x + w - r0} Q${x + w} ${t} ${x + w} ${t + r} V${y} Z`);
+      label?.setAttribute('y', String(t - 28));
+    }
+  });
+  root.querySelectorAll<SVGElement>('[data-ring]').forEach((el) => {
+    el.style.strokeDashoffset = String(1 - Math.min(100, value(Number(el.dataset.ring))) / 100);
+  });
 }
 
 function apply(root: Element, ms: number) {
@@ -130,8 +207,9 @@ function apply(root: Element, ms: number) {
   });
   root.querySelectorAll<SVGTextElement>('[data-count]').forEach((el) => {
     const [to, t, d, from = 0] = (el.dataset.count || '').split('@').map(Number);
-    el.textContent = String(countValue(from, to, t, d, ms));
+    el.textContent = Math.round(countValue(from, to, t, d, ms)).toLocaleString('en-US');
   });
+  applyLinked(root, ms);
   root.querySelectorAll<SVGCircleElement>('[data-along]').forEach((el) => {
     const [id, t, d] = (el.dataset.along || '').split('@');
     const path = root.querySelector('#' + CSS.escape(id)) as SVGGeometryElement | null;
@@ -185,7 +263,12 @@ function hidePlaceholders(root: Element) {
 
 export const CardView: React.FC<SceneProps & {card: CardDef}> = ({card, t, p, face, embed}) => {
   const start = p.start != null ? Number(p.start) : p.from != null ? Number(p.from) : 0;
-  const localMs = (t - start) * 1000;
+  // Pause cuts can leave a scene less time than the sample needs. Play it a bit faster so it still
+  // finishes. Scenes with their own beats keep them exactly.
+  const need = card.seconds - 0.4;
+  const room = p.to != null ? Number(p.to) - start : need;
+  const speed = p.beats || p.countAt || room <= 0 ? 1 : Math.min(2, Math.max(1, need / room));
+  const localMs = (t - start) * 1000 * speed;
   const html = useMemo(() => innerSvg(fillCard(card, p, start)), [card, p, start]);
   const transform = fitTransform(card, face, p.fit);
   const live = face != null;
