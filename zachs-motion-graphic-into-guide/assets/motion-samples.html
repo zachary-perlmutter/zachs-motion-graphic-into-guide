@@ -1836,8 +1836,9 @@ document.querySelectorAll('figure').forEach(f=>{
 const fit=()=>document.querySelectorAll('[data-fit]').forEach(r=>{const b=document.getElementById(r.dataset.fit).getBBox(),px=70,py=34;r.setAttribute('x',b.x-px);r.setAttribute('y',b.y-py);r.setAttribute('width',b.width+px*2);r.setAttribute('height',b.height+py*2)});
 splitDraw(document);
 const labels=()=>document.querySelectorAll('.stage svg').forEach(containLabels);
-fit();labels();strike(document);document.fonts&&document.fonts.ready.then(()=>{fit();labels();strike(document)});
-document.querySelectorAll('.stage').forEach(play);
+// Measure once the font is in and before anything moves, so a half-run count can't change a size.
+const start=()=>{fit();labels();strike(document);document.querySelectorAll('.stage').forEach(play)};
+document.fonts?document.fonts.ready.then(start):start();
 }
 </script>
 </body>
