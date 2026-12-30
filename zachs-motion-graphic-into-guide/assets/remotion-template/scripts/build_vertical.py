@@ -436,7 +436,7 @@ CARDS["iceberg"] = wrap(f"""
 <path d="M0 520 Q90 500 180 520 T360 520 T540 520 T720 520 T900 520 T1080 520 V1100 H0 Z" class="ab" data-a="fade@{{{{b1}}}}"/>
 <rect x="0" y="1100" width="1080" height="820" class="sb"/>
 <path d="M340 520 L250 590 L220 700 L280 860 L420 960 L660 960 L800 860 L860 700 L830 590 L740 520 Z" class="sb" style="stroke:#0a5cd8;stroke-width:3px" data-a="fade@{{{{b2}}}}"/>
-<g data-a="pop@{{{{b3}}}}" data-s="pop"><path d="M340 520 L400 450 L455 428 L505 372 L555 412 L600 390 L650 442 L700 468 L740 520 Z" class="sb"/><path d="M340 520 L400 450 L455 428 L505 372 L555 412 L600 390 L650 442 L700 468 L740 520" class="ln ink" style="stroke:#6b6b6b;stroke-width:3px"/><path d="M338 520 H742" class="la" style="stroke-width:5px"/></g>
+<g data-a="pop@{{{{b3}}}}" data-s="pop"><path d="M340 520 L400 450 L455 428 L505 372 L555 412 L600 390 L650 442 L700 468 L740 520 Z" class="sb"/><path d="M340 520 L400 450 L455 428 L505 372 L555 412 L600 390 L650 442 L700 468 L740 520 Z" class="ln ink"/></g>
 <text x="780" y="450" font-size="32" font-weight="600" class="t" data-a="fade@{{{{b4}}}}">{{{{t1}}}}</text>
 <text x="540" y="640" text-anchor="middle" font-size="36" font-weight="600" class="t" data-a="pop@{{{{b5}}}}">{{{{t2}}}}</text>
 <text x="540" y="710" text-anchor="middle" font-size="36" font-weight="600" class="t" data-a="pop@{{{{b6}}}}">{{{{t3}}}}</text>
@@ -613,6 +613,8 @@ needed = [
   "sheet","dragDrop","tidyDesk","formToCrm","callouts",
 ]
 CARDS.update({name: wrap(body, label) for name, (body, label) in ART.items()})
+for name in ("onCamera", "proTip"):  # these sit on the footage, so no white page behind them
+    CARDS[name] = CARDS[name].replace('<rect width="1080" height="1920" class="sb" />', "")
 missing = [n for n in needed if n not in CARDS]
 if missing:
     raise SystemExit(f"missing vertical cards: {missing}")

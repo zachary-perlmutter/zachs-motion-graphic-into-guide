@@ -20,6 +20,8 @@ export type CardDef = {
   counts: CountSlot[];
   beats: BeatSlot[];
   svg: string;
+  /** Set on scenes Zach does not want in a video unless he asks. */
+  hold?: boolean;
 };
 
 export type SceneProps = {t: number; p: Record<string, unknown>; face?: string; embed?: boolean};

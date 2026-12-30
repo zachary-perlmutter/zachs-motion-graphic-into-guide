@@ -19,7 +19,7 @@ import {makeToOut, planToOut, makeCamAt} from './src/timing.ts';
 import {readFormat} from './src/format.ts';
 import {
   needsGraphics, planPieces, evenBox, boxRuns, fitFilter,
-  extractExact, overlayExact, concatPieces, loudnormFile, packetCount,
+  extractExact, overlayExact, concatPieces, muxSourceAudio, loudnormFile, assertLength, packetCount,
 } from './compose.mjs';
 
 const args = process.argv.slice(2);
@@ -92,6 +92,9 @@ if (!noVideo && !classic) {
   const files = [];
   let pi = 0;
   const raw = 'public/raw.mp4';
+  if (!fs.existsSync(raw)) throw new Error('missing public/raw.mp4');
+  const rawFrames = packetCount(raw);
+  if (Math.abs(rawFrames - n) > 1) throw new Error(`edit is ${n} frames but source raw.mp4 is ${rawFrames}`);
   try {
     for (const piece of pieces) {
       const count = piece.end - piece.start;
@@ -99,7 +102,7 @@ if (!noVideo && !classic) {
         const dest = path.join(dir, `p${String(pi++).padStart(4, '0')}.mp4`);
         extractExact({src: raw, start: piece.start, end: piece.end, fps, dest, venc,
           videoFilters: format === 'vertical' ? ['scale=1080:1920:force_original_aspect_ratio=increase', 'crop=1080:1920'] : []});
-        files.push(dest);
+        files.push({file: dest, frames: count, fps});
         console.log(`plain    ${piece.start}-${piece.end} (${count}f)`);
         continue;
       }
@@ -117,18 +120,21 @@ if (!noVideo && !classic) {
         const local0 = run.start - piece.start;
         const local1 = run.end - piece.start;
         overlayExact({face, gfx, faceStart: local0, faceEnd: local1, gfxStart: local0, gfxEnd: local1, fps, dest, venc, fit: fitFilter(run, W, H)});
-        files.push(dest);
+        files.push({file: dest, frames: run.end - run.start, fps});
       }
       fs.rmSync(gfx, {force: true});
       fs.rmSync(face, {force: true});
       console.log(`graphics ${piece.start}-${piece.end} (${count}f, ${runs.length} box runs)`);
     }
-    const sum = files.reduce((total, f) => total + packetCount(f), 0);
+    const sum = files.reduce((total, f) => total + packetCount(f.file), 0);
     if (sum !== n) throw new Error(`pieces add up to ${sum} frames, video is ${n}`);
     const joined = path.join(dir, 'joined.mp4');
     concatPieces(files, joined);
     if (packetCount(joined) !== n) throw new Error(`concat frame count is not ${n}`);
-    loudnormFile(joined, out);
+    const withAudio = path.join(dir, 'with-audio.mp4');
+    muxSourceAudio({video: joined, raw, frames: n, fps, dest: withAudio});
+    loudnormFile(withAudio, out);
+    assertLength(out, n, fps);
     fs.rmSync(dir, {recursive: true, force: true});
   } catch (err) {
     console.error(`pieces kept in ${dir}`);

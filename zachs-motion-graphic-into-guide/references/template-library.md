@@ -11,7 +11,7 @@
 
 **Ideas as drawings:** Balance scale · Lever · Iceberg · Leaky bucket · Stairs · Road map · Puzzle pieces · Magnet · Rocket · Lightbulb
 
-**Video parts:** Intro title · Chapter title · Checklist · Pros vs cons · Myth vs fact · Quote card · Pro tip · Mistake warning · Join call to action ("Join Coding Classmates") · End screen
+**Video parts:** Intro title · Chapter title · Checklist · Pros vs cons · Myth vs fact · Quote card · Pro tip · Mistake warning · Join call to action ("Join Coding Classmates") · End screen (**do not use unless Zach asks**)
 
 **Screens and AI tools:** AI chat · Prompt box · Code editor · Inbox sorter · Phone alerts · Self-filling sheet · Drag and drop · Before and after · Form to CRM · Page callouts
 

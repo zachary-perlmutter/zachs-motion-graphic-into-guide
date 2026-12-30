@@ -1,6 +1,6 @@
 {
   "fps": 30,
-  "duration": 276.43,
+  "duration": 275.78,
   "segments": [
     {
       "type": "bigNumber",
@@ -404,204 +404,204 @@
     {
       "type": "lever",
       "from": 164.95,
-      "to": 169.1,
-      "still": 168.59,
+      "to": 168.45,
+      "still": 167.95,
       "params": {}
     },
     {
       "type": "iceberg",
-      "from": 169.1,
-      "to": 173.2,
-      "still": 172.7,
+      "from": 168.45,
+      "to": 172.55,
+      "still": 172.05,
       "params": {}
     },
     {
       "type": "leakyBucket",
-      "from": 173.2,
-      "to": 178.4,
-      "still": 177.68,
+      "from": 172.55,
+      "to": 177.75,
+      "still": 177.03,
       "params": {}
     },
     {
       "type": "stairs",
-      "from": 178.4,
-      "to": 183.55,
-      "still": 183.04,
+      "from": 177.75,
+      "to": 182.9,
+      "still": 182.39,
       "params": {}
     },
     {
       "type": "routeMap",
-      "from": 183.55,
-      "to": 187.75,
-      "still": 187.27,
+      "from": 182.9,
+      "to": 187.1,
+      "still": 186.62,
       "params": {}
     },
     {
       "type": "puzzle",
-      "from": 187.75,
-      "to": 192.25,
-      "still": 191.75,
+      "from": 187.1,
+      "to": 191.6,
+      "still": 191.1,
       "params": {}
     },
     {
       "type": "magnet",
-      "from": 192.25,
-      "to": 196.55,
-      "still": 196.05,
+      "from": 191.6,
+      "to": 195.9,
+      "still": 195.4,
       "params": {}
     },
     {
       "type": "rocket",
-      "from": 196.55,
-      "to": 201.15,
-      "still": 199.95,
+      "from": 195.9,
+      "to": 200.5,
+      "still": 199.3,
       "params": {}
     },
     {
       "type": "lightbulb",
-      "from": 201.15,
-      "to": 205.1,
-      "still": 204.59,
+      "from": 200.5,
+      "to": 204.45,
+      "still": 203.94,
       "params": {}
     },
     {
       "type": "introTitle",
-      "from": 205.1,
-      "to": 207.9,
-      "still": 207.1,
+      "from": 204.45,
+      "to": 207.25,
+      "still": 206.45,
       "params": {}
     },
     {
       "type": "chapterTitle",
-      "from": 207.9,
-      "to": 211.2,
-      "still": 210.7,
+      "from": 207.25,
+      "to": 210.55,
+      "still": 210.05,
       "params": {}
     },
     {
       "type": "checklist",
-      "from": 211.2,
-      "to": 215.55,
-      "still": 215.04,
+      "from": 210.55,
+      "to": 214.9,
+      "still": 214.39,
       "params": {}
     },
     {
       "type": "prosCons",
-      "from": 215.55,
-      "to": 219.0,
-      "still": 218.51,
+      "from": 214.9,
+      "to": 218.35,
+      "still": 217.86,
       "params": {}
     },
     {
       "type": "mythFact",
-      "from": 219.0,
-      "to": 222.65,
-      "still": 222.16,
+      "from": 218.35,
+      "to": 222.0,
+      "still": 221.51,
       "params": {}
     },
     {
       "type": "quote",
-      "from": 222.65,
-      "to": 225.45,
-      "still": 224.89,
+      "from": 222.0,
+      "to": 224.8,
+      "still": 224.24,
       "params": {}
     },
     {
       "type": "proTip",
-      "from": 225.45,
-      "to": 228.25,
-      "still": 227.17,
+      "from": 224.8,
+      "to": 227.6,
+      "still": 226.52,
       "params": {}
     },
     {
       "type": "mistake",
-      "from": 228.25,
-      "to": 231.45,
-      "still": 230.97,
+      "from": 227.6,
+      "to": 230.8,
+      "still": 230.32,
       "params": {}
     },
     {
       "type": "joinCta",
-      "from": 231.45,
-      "to": 235.1,
-      "still": 234.61,
+      "from": 230.8,
+      "to": 234.45,
+      "still": 233.96,
       "params": {}
     },
     {
       "type": "endScreen",
-      "from": 235.1,
-      "to": 237.9,
-      "still": 237.3,
+      "from": 234.45,
+      "to": 237.25,
+      "still": 236.65,
       "params": {}
     },
     {
       "type": "aiChat",
-      "from": 237.9,
-      "to": 241.75,
-      "still": 241.26,
+      "from": 237.25,
+      "to": 241.1,
+      "still": 240.61,
       "params": {}
     },
     {
       "type": "promptBox",
-      "from": 241.75,
-      "to": 245.65,
-      "still": 245.15,
+      "from": 241.1,
+      "to": 245.0,
+      "still": 244.5,
       "params": {}
     },
     {
       "type": "codeEditor",
-      "from": 245.65,
-      "to": 249.1,
-      "still": 248.61,
+      "from": 245.0,
+      "to": 248.45,
+      "still": 247.96,
       "params": {}
     },
     {
       "type": "inbox",
-      "from": 249.1,
-      "to": 253.65,
-      "still": 253.14,
+      "from": 248.45,
+      "to": 253.0,
+      "still": 252.49,
       "params": {}
     },
     {
       "type": "phoneAlerts",
-      "from": 253.65,
-      "to": 256.6,
-      "still": 256.09,
+      "from": 253.0,
+      "to": 255.95,
+      "still": 255.44,
       "params": {}
     },
     {
       "type": "sheet",
-      "from": 256.6,
-      "to": 260.95,
-      "still": 260.44,
+      "from": 255.95,
+      "to": 260.3,
+      "still": 259.79,
       "params": {}
     },
     {
       "type": "dragDrop",
-      "from": 260.95,
-      "to": 265.0,
-      "still": 264.51,
+      "from": 260.3,
+      "to": 264.35,
+      "still": 263.86,
       "params": {}
     },
     {
       "type": "tidyDesk",
-      "from": 265.0,
-      "to": 268.78,
-      "still": 268.28,
+      "from": 264.35,
+      "to": 268.13,
+      "still": 267.63,
       "params": {}
     },
     {
       "type": "formToCrm",
-      "from": 268.78,
-      "to": 272.78,
-      "still": 272.3,
+      "from": 268.13,
+      "to": 272.13,
+      "still": 271.65,
       "params": {}
     },
     {
       "type": "callouts",
-      "from": 272.78,
-      "to": 276.43,
-      "still": 275.94,
+      "from": 272.13,
+      "to": 275.78,
+      "still": 275.29,
       "params": {}
     }
   ]

@@ -595,7 +595,18 @@ def build_card(type_name, name, look, section, svg):
         "beats": beat_out,
         "svg": serialized,
     }
+    if type_name in HOLD:
+        card = {"type": type_name, "hold": True, **card}
     return card
+
+
+HOLD = {"endScreen"}  # stays in the library, used only when Zach asks
+NOTES = {
+    "hub": "Each node box grows so its label fits.",
+    "lever": "The blue weight grows to fit its word.",
+    "iceberg": "The white tip sits above the waterline, with a dark outline, and the hidden part is below.",
+    "stairs": "The word inside a step shrinks so it stays inside the bar.",
+}
 
 
 def example(card):
@@ -725,6 +736,7 @@ def write_catalog(cards):
     lines.append("- `faceCorner` and `onCamera` / `proTip` draw a gray stand-in for the camera in the gallery. In a real edit the stand-in is hidden and the footage shows through. `onCamera` and `proTip` are overlays: they render on top of a full-screen face (`cam` layout `full`). Other scenes render only while the face is in `corner` or `right`, same as the original intro scenes.")
     lines.append("- `faceMoves` is the sample of a moving face box. It does not drive the real camera. Move the real box with `cam` in the plan, and use the other scenes for the graphics.")
     lines.append("- Sound effects from the HTML sample are not rendered. They stay off.")
+    lines.append("- A label stays inside its box. Chips and hub nodes grow to the words, up to the box next door. Words in bars, panels, and badges shrink until they fit. `node check-labels.mjs` in `assets/remotion-template` loads every scene, wide and tall, with a long label and fails if any word is clipped.")
     lines.append("- Gallery stills (full 1600×900, no face crop) live in `assets/remotion-template/gallery-stills/`. The `Gallery` composition plays every scene in order, including the six original ones.")
     lines.append('- Vertical stills (1080×1920, graphic on top, face card below) live in `assets/remotion-template/gallery-stills-vertical/`. Render them with `node render-gallery.mjs --vertical`.')
     lines.append("")
@@ -772,7 +784,11 @@ def write_catalog(cards):
         face = "full-screen overlay" if c["overlay"] else ("full sample (not auto-scaled)" if c["fit"] == "none" else ("corner, already clear" if c["clearsCorner"] else "corner, auto-scaled to clear the face"))
         lines.append(f"### `{c['type']}` — {c['name']}")
         lines.append("")
-        lines.append(f"{c['look']} About {c['seconds']:.1f}s. Face: {face}.")
+        if c.get("hold"):
+            lines.append("**Do not use unless Zach asks.** He has no YouTube end screens set up, so this card should not be placed at the end of a video on its own. The component stays in the library so it can come back later. It is not part of any default end-of-video template.")
+            lines.append("")
+        look = " ".join(x for x in (c["look"], NOTES.get(c["type"])) if x)
+        lines.append(f"{look} About {c['seconds']:.1f}s. Face: {face}.")
         lines.append("")
         if c["texts"]:
             lines.append("Text slots:")

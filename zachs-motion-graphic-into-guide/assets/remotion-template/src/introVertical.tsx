@@ -1,7 +1,7 @@
 import React from 'react';
 import {interpolate, Easing} from 'remotion';
 import {loadFont} from '@remotion/google-fonts/Inter';
-import {listRowsVert, listWidthVert, stepRowsVert, roadStopsVert, ROAD_PATH_VERT} from './layout';
+import {fittedFont, chipWidth, listRowsVert, listWidthVert, stepRowsVert, roadStopsVert, ROAD_PATH_VERT} from './layout';
 
 const {fontFamily} = loadFont('normal', {weights: ['400', '600', '700', '800'], subsets: ['latin']});
 
@@ -47,13 +47,13 @@ export const bigNumberVert: S = ({t, p}) => {
       <Show t={t} at={p.at}><T x={540} y={560} s={140} w={800} a="middle">{(p.prefix || '') + v.toLocaleString('en-US') + (p.suffix || '')}</T></Show>
       {p.underline && <Draw t={t} at={p.underline} d="M180 610 Q540 650 900 604" color={A} w={14} />}
       {chips.map(([label, at, blue], i) => {
-        const w = Math.min(420, label.length * 26 + 100);
+        const w = Math.min(960, Math.max(280, chipWidth(label, 44)));
         const x = 540 - w / 2;
         const y = 680 + i * 130;
         return (
           <Pop key={label} t={t} at={at}>
             <rect x={x} y={y} width={w} height={110} rx={24} fill={blue ? A : '#fff'} stroke={blue ? A : MUT} strokeWidth={blue ? 0 : 3} />
-            <T x={540} y={y + 72} s={44} a="middle" c={blue ? '#fff' : INK}>{label}</T>
+            <T x={540} y={y + 72} s={fittedFont(label, 44, w - 60)} a="middle" c={blue ? '#fff' : INK}>{label}</T>
           </Pop>
         );
       })}
@@ -65,7 +65,7 @@ export const bigStatVert: S = ({t, p}) => (
   <>
     <Pop t={t} at={p.at}><T x={540} y={480} s={220} w={800} c={A} a="middle">{p.value}</T></Pop>
     {(p.lines || []).map(([line, at]: [string, number], i: number) => (
-      <Up key={line} t={t} at={at}><T x={540} y={600 + i * 90} s={72} w={800} a="middle">{line}</T></Up>
+      <Up key={line} t={t} at={at}><T x={540} y={600 + i * 90} s={fittedFont(line, 72, 960)} w={800} a="middle">{line}</T></Up>
     ))}
     {p.stairs && <Draw t={t} at={p.stairs} dur={p.to ? Math.min(1.4, Math.max(0.3, p.to - p.stairs - 0.3)) : 1.4} color={A} w={10}
       d="M120 980 H220 V940 H320 V900 H420 V860 H520 V820 H620 V780 H720 V740 H820" />}
@@ -82,7 +82,7 @@ export const roadmapVert: S = ({t, p}) => {
       {(p.stops || []).map(([label, at]: [string, number], i: number) => (
         <Pop key={label + i} t={t} at={at}>
           <circle cx={stops[i].x} cy={stops[i].y} r={28} fill="#fff" stroke={MUT} strokeWidth={4} />
-          <T x={stops[i].labelX} y={stops[i].labelY} s={40} a={stops[i].anchor}>{label}</T>
+          <T x={stops[i].labelX} y={stops[i].labelY} s={fittedFont(label, 40, stops[i].anchor === 'middle' ? 2 * Math.min(stops[i].labelX - 40, 1040 - stops[i].labelX) : stops[i].anchor === 'end' ? stops[i].labelX - 40 : 1040 - stops[i].labelX)} a={stops[i].anchor}>{label}</T>
         </Pop>
       ))}
       {p.goal && (
@@ -117,7 +117,7 @@ export const barsVert: S = ({t, p}) => {
         return (
           <g key={label}>
             <Grow t={t} at={at}><path d={topRounded(x, base - hh, barW, base)} fill={blue ? A : TR} /></Grow>
-            <Show t={t} at={at + 0.2}><T x={x + barW / 2} y={base - hh - 24} s={44} w={800} a="middle">{label}</T></Show>
+            <Show t={t} at={at + 0.2}><T x={x + barW / 2} y={base - hh - 24} s={fittedFont(label, 44, barW + gap - 8)} w={800} a="middle">{label}</T></Show>
           </g>
         );
       })}
@@ -139,7 +139,7 @@ export const listVert: S = ({t, p}) => {
           <Pop key={name + i} t={t} at={at}>
             <rect x={72} y={row.y} width={w} height={row.h} rx={28} fill={blue ? A : '#fff'} stroke={blue ? A : MUT} strokeWidth={3} />
             <circle cx={128} cy={row.cy} r={row.r} fill={blue ? '#fff' : A} />
-            <T x={168} y={row.textY} s={row.font} c={blue ? '#fff' : INK}>{name}</T>
+            <T x={168} y={row.textY} s={fittedFont(name, row.font, w - 130)} c={blue ? '#fff' : INK}>{name}</T>
           </Pop>
         );
       })}
@@ -166,7 +166,7 @@ export const stepsVert: S = ({t, p}) => {
               <circle cx={120} cy={row.cy} r={row.r} fill={A} />
               <T x={120} y={row.numY} s={row.font} w={800} c="#fff" a="middle">{i + 1}</T>
             </Pop>
-            <Up t={t} at={at + 0.1}><T x={196} y={row.labelY} s={row.labelFont} w={600}>{label}</T></Up>
+            <Up t={t} at={at + 0.1}><T x={196} y={row.labelY} s={fittedFont(label, row.labelFont, 844)} w={600}>{label}</T></Up>
           </g>
         );
       })}
