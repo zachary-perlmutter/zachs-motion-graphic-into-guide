@@ -2,6 +2,8 @@ import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'reac
 import {continueRender, delayRender} from 'remotion';
 import {loadFont} from '@remotion/google-fonts/Inter';
 import type {CardDef, SceneComp, SceneProps} from './types';
+import VERTICAL from './vertical.json';
+import {readFormat} from '../format';
 
 const {fontFamily, waitUntilDone} = loadFont('normal', {weights: ['400', '600', '700', '800'], subsets: ['latin']});
 
@@ -35,7 +37,9 @@ function innerSvg(svg: string) {
 }
 
 export function fillCard(card: CardDef, p: Record<string, unknown>, start: number) {
-  let svg = card.svg;
+  const vertical = readFormat(p.format) === 'vertical';
+  const table = VERTICAL as Record<string, string>;
+  let svg = vertical && table[card.type] ? table[card.type] : card.svg;
   const texts = Array.isArray(p.texts) ? (p.texts as unknown[]) : [];
   card.texts.forEach((slot, i) => {
     let val = texts[i] != null ? String(texts[i]) : slot.def;
@@ -65,7 +69,8 @@ export function fillCard(card: CardDef, p: Record<string, unknown>, start: numbe
   return svg;
 }
 
-function fitTransform(card: CardDef, face: string | undefined, fit: unknown) {
+function fitTransform(card: CardDef, face: string | undefined, fit: unknown, vertical: boolean) {
+  if (vertical) return undefined; // vertical cards are already laid out above the face card
   if (card.overlay || card.fit === 'none') return undefined;
   if (fit === false || fit === 'none') return undefined;
   if (face !== 'corner' && face !== 'right') return undefined;
@@ -186,8 +191,9 @@ function hidePlaceholders(root: Element) {
 export const CardView: React.FC<SceneProps & {card: CardDef}> = ({card, t, p, face, embed}) => {
   const start = p.start != null ? Number(p.start) : p.from != null ? Number(p.from) : 0;
   const localMs = (t - start) * 1000;
+  const vertical = readFormat(p.format) === 'vertical';
   const html = useMemo(() => innerSvg(fillCard(card, p, start)), [card, p, start]);
-  const transform = fitTransform(card, face, p.fit);
+  const transform = fitTransform(card, face, p.fit, vertical);
   const live = face != null;
   const ref = useRef<SVGGElement>(null);
   const ready = useRef(false);
@@ -246,7 +252,7 @@ export const CardView: React.FC<SceneProps & {card: CardDef}> = ({card, t, p, fa
   const g = <g ref={ref} transform={transform} style={{fontFamily}} dangerouslySetInnerHTML={{__html: html}} />;
   if (embed) return g;
   return (
-    <svg viewBox="0 0 1600 900" style={{position: 'absolute', inset: 0, width: '100%', height: '100%', background: '#fff'}}>
+    <svg viewBox={vertical ? '0 0 1080 1920' : '0 0 1600 900'} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', background: '#fff'}}>
       {g}
     </svg>
   );

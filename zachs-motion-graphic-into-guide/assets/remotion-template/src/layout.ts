@@ -102,6 +102,88 @@ function roadPoint(fraction: number): [number, number] {
   return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u];
 }
 
+// Vertical intro scenes live in the top graphics band (about y=270–1080 on 1080×1920).
+export function listRowsVert(count: number): ListRow[] {
+  const top = 360;
+  const bottom = 1040;
+  const gap = count > 6 ? 10 : 18;
+  const h = Math.min(128, (bottom - top - gap * (count - 1)) / Math.max(1, count));
+  const font = Math.round(Math.min(48, Math.max(32, h * 0.4)));
+  const r = Math.min(18, h * 0.18);
+  return Array.from({length: count}, (_, i) => {
+    const y = top + i * (h + gap);
+    const cy = y + h / 2;
+    return {y, h, font, cy, textY: cy + font * 0.35, r};
+  });
+}
+
+export function listWidthVert(label: string) {
+  return Math.min(900, Math.max(640, label.length * 28 + 180));
+}
+
+export function stepRowsVert(count: number): StepRow[] {
+  const first = 400;
+  const last = 1000;
+  const pitch = count <= 1 ? 0 : (last - first) / Math.max(1, count - 1);
+  const r = Math.max(28, Math.min(48, pitch * 0.32 || 48));
+  const font = Math.round(Math.min(48, Math.max(32, r)));
+  const labelFont = Math.round(Math.min(44, Math.max(30, r * 0.9)));
+  return Array.from({length: count}, (_, i) => {
+    const cy = count <= 4 ? 400 + i * 160 : first + i * pitch;
+    return {cy, r, numY: cy + font * 0.35, labelY: cy + labelFont * 0.32, font, labelFont};
+  });
+}
+
+const ROAD_VERT: [number, number][][] = [
+  [[160, 980], [160, 860], [420, 860], [420, 740]],
+  [[420, 740], [420, 620], [700, 620], [700, 500]],
+  [[700, 500], [700, 400], [860, 400], [860, 340]],
+];
+const ORIGINAL_STOPS_VERT: RoadStop[] = [
+  {x: 160, y: 980, labelY: 1040, labelX: 160, anchor: 'middle'},
+  {x: 420, y: 740, labelY: 700, labelX: 500, anchor: 'start'},
+  {x: 700, y: 500, labelY: 460, labelX: 780, anchor: 'start'},
+];
+
+function roadPointVert(fraction: number): [number, number] {
+  const steps = 240;
+  const pts: [number, number][] = [];
+  for (const seg of ROAD_VERT) {
+    for (let i = 0; i < steps; i++) pts.push(cubicAt(seg, i / steps));
+  }
+  pts.push([860, 340]);
+  let len = 0;
+  const acc = [0];
+  for (let i = 1; i < pts.length; i++) {
+    len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    acc.push(len);
+  }
+  const target = Math.min(1, Math.max(0, fraction)) * len;
+  let i = 1;
+  while (i < acc.length - 1 && acc[i] < target) i++;
+  const span = acc[i] - acc[i - 1] || 1;
+  const u = (target - acc[i - 1]) / span;
+  return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u];
+}
+
+export function roadStopsVert(count: number): RoadStop[] {
+  if (count <= 3) return ORIGINAL_STOPS_VERT.slice(0, count);
+  const stops: RoadStop[] = [];
+  for (let i = 0; i < count; i++) {
+    const fraction = i / count;
+    const [x, y] = roadPointVert(fraction);
+    stops.push({
+      x, y,
+      labelX: Math.min(900, Math.max(80, x + 56)),
+      labelY: Math.min(1060, Math.max(300, y - 8)),
+      anchor: 'start',
+    });
+  }
+  return stops;
+}
+
+export const ROAD_PATH_VERT = 'M160 980 C160 860 420 860 420 740 C420 620 700 620 700 500 C700 400 860 400 860 340';
+
 export function roadStops(count: number): RoadStop[] {
   if (count <= 3) return ORIGINAL_STOPS.slice(0, count);
   const stops: RoadStop[] = [];
