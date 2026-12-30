@@ -26,8 +26,9 @@ Make a table: time (original seconds) · what he says · graphic. One idea per g
 - Face box on the right half when a list fills the left side.
 Write it as `PROJECT/src/plan.json` — no code. A 50 s intro is ~20 lines (the old way was ~130 lines of code).
 All times are **original-video seconds** (word starts from transcript.json); cuts never break sync.
-- `cam`: `[[time, "full" | "corner" | "right"], ...]` — where his face box goes (moves over 0.45 s).
-- `overlays` (on top of his face): `{"type":"name","at","to","title","sub"}`, `{"type":"word","at","to","text"}`.
+- `format`: omit it (or `"wide"`) for 1920×1080. `"vertical"` makes a 1080×1920 Reel.
+- `cam`: `[[time, "full" | "corner" | "right"], ...]` — where his face box goes (moves over 0.45 s). On a vertical plan, `corner` and `right` (and `split`) put his face in the rounded card under the graphic.
+- `overlays` (on top of his face): `{"type":"name","at","to","title","sub"}`, `{"type":"word","at","to","text"}`. On a Reel you can also use `{"type":"caption","at","to","text"}` for one word between the graphic and the face card.
 - `scenes` (full screen, face in the box), each `{"type", "from", "to", ...}`; every `[text, time]` pair pops in at that time:
   - `bigNumber`: `label [text,t]`, `prefix`, `value`, `at` (counts up), `underline t`, `chips [[text,t,blue?]]`
   - `bigStat`: `value "1%"`, `at`, `lines [[text,t]]`, `stairs t`
@@ -41,7 +42,7 @@ The worked example in `src/plan.json` is his real intro. Every sample card is al
 ```bash
 cd PROJECT && node render.mjs out/video.mp4 --stills out/stills
 ```
-Bundles once, opens Chrome once, renders 10 test frames, then the video. Fast path: Chrome draws only the stretches that actually show a graphic or an overlay, in pieces of about 20 seconds, with a see-through hole for his face. ffmpeg composites each piece on its own (so a 10–15 min video is not one giant graph), cuts the plain talking-head stretches straight through, and locks every piece to an exact frame count before concatenating. The final H.264 encoder matches the pause cut: `h264_videotoolbox` on macOS, `libx264` otherwise (`--software` or `--encoder` to override). After the picture is assembled, audio is normalized to **−14 LUFS** with a true peak of **−1 dBTP**. To look at frames first: add `--no-video`. If anything looks off, `--classic` renders the old all-in-Chrome way (slower, same look) and still runs the loudness step. To see every scene in order (no face video): `node render-gallery.mjs` writes a still of each card to `gallery-stills/`.
+Bundles once, opens Chrome once, renders 10 test frames, then the video. Fast path: Chrome draws only the stretches that actually show a graphic or an overlay, in pieces of about 20 seconds, with a see-through hole for his face. ffmpeg composites each piece on its own (so a 10–15 min video is not one giant graph), cuts the plain talking-head stretches straight through, and locks every piece to an exact frame count before concatenating. The final H.264 encoder matches the pause cut: `h264_videotoolbox` on macOS, `libx264` otherwise (`--software` or `--encoder` to override). After the picture is assembled, audio is normalized to **−14 LUFS** with a true peak of **−1 dBTP**. To look at frames first: add `--no-video`. If anything looks off, `--classic` renders the old all-in-Chrome way (slower, same look) and still runs the loudness step. To see every scene in order (no face video): `node render-gallery.mjs` writes a still of each card to `gallery-stills/`. For Reels: `node render-gallery.mjs --vertical` writes `gallery-stills-vertical/`. Render a vertical video with `"format": "vertical"` in the plan, or `node render.mjs out/video.mp4 --vertical`.
 
 ## 5. Check (one command, runs in parallel)
 ```bash

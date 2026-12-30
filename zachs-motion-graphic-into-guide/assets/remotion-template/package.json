@@ -5,6 +5,7 @@
     "studio": "remotion studio src/index.ts",
     "render": "node render.mjs out/video.mp4 --stills out/stills",
     "gallery": "node render-gallery.mjs",
+    "gallery:vertical": "node render-gallery.mjs --vertical",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

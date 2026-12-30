@@ -1,12 +1,15 @@
 // Render one still per scene in the Gallery composition.
-// Usage: node render-gallery.mjs [OUT_DIR]
+// Usage: node render-gallery.mjs [OUT_DIR] [--vertical]
+// --vertical writes 1080×1920 stills from GalleryVertical into gallery-stills-vertical/.
 import {bundle} from '@remotion/bundler';
 import {openBrowser, selectComposition, renderStill} from '@remotion/renderer';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs';
 
-const outDir = path.resolve(process.argv[2] || 'gallery-stills');
+const vertical = process.argv.includes('--vertical');
+const outArg = process.argv.slice(2).find((a) => a !== '--vertical');
+const outDir = path.resolve(outArg || (vertical ? 'gallery-stills-vertical' : 'gallery-stills'));
 fs.mkdirSync(outDir, {recursive: true});
 const plan = JSON.parse(fs.readFileSync('src/motion/gallery.json', 'utf8'));
 const fps = plan.fps;
@@ -14,7 +17,7 @@ const fps = plan.fps;
 const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts')});
 const browser = await openBrowser('chrome', {chromiumOptions: {args: ['--no-sandbox', '--disable-dev-shm-usage']}});
 try {
-  const comp = await selectComposition({serveUrl, id: 'Gallery', puppeteerInstance: browser});
+  const comp = await selectComposition({serveUrl, id: vertical ? 'GalleryVertical' : 'Gallery', puppeteerInstance: browser});
   const files = [];
   for (const seg of plan.segments) {
     const frame = Math.min(comp.durationInFrames - 1, Math.max(0, Math.round(seg.still * fps)));
@@ -33,9 +36,11 @@ try {
   const cols = 8;
   const rows = Math.ceil(files.length / cols);
   const blank = path.join(outDir, '_blank.png');
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=white:s=320x180', '-frames:v', '1', blank], {stdio: 'inherit'});
+  const tw = vertical ? 180 : 320;
+  const th = vertical ? 320 : 180;
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', `color=c=white:s=${tw}x${th}`, '-frames:v', '1', blank], {stdio: 'inherit'});
   const tiles = files.concat(Array.from({length: cols * rows - files.length}, () => blank));
-  const scales = tiles.map((_, i) => `[${i}:v]scale=320:180,setsar=1[s${i}]`).join(';');
+  const scales = tiles.map((_, i) => `[${i}:v]scale=${tw}:${th},setsar=1[s${i}]`).join(';');
   const chain = `${tiles.map((_, i) => `[s${i}]`).join('')}concat=n=${tiles.length}:v=1:a=0,tile=${cols}x${rows}:padding=8:color=white`;
   const fcFile = path.join(outDir, '_sheet.txt');
   fs.writeFileSync(fcFile, `${scales};${chain}`);

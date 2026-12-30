@@ -533,6 +533,8 @@ def load_figures():
         name = re.search(r"<b>(.*?)</b>", fig).group(1).strip()
         look = re.sub(r"\s+", " ", re.search(r"<small>(.*?)</small>", fig).group(1)).strip()
         svg = re.search(r"<svg\b.*?</svg>", fig, re.S).group(0)
+        if 'viewBox="0 0 1080 1920"' in svg:
+            continue  # 9:16 samples come from build_vertical.py
         if name == "Before and after":
             before_after += 1
             type_name = "compare" if before_after == 1 else "tidyDesk"
@@ -724,6 +726,9 @@ def write_catalog(cards):
     lines.append("- `faceMoves` is the sample of a moving face box. It does not drive the real camera. Move the real box with `cam` in the plan, and use the other scenes for the graphics.")
     lines.append("- Sound effects from the HTML sample are not rendered. They stay off.")
     lines.append("- Gallery stills (full 1600×900, no face crop) live in `assets/remotion-template/gallery-stills/`. The `Gallery` composition plays every scene in order, including the six original ones.")
+    lines.append('- Vertical stills (1080×1920, graphic on top, face card below) live in `assets/remotion-template/gallery-stills-vertical/`. Render them with `node render-gallery.mjs --vertical`.')
+    lines.append("")
+    lines += ['## Vertical mode', '', 'Put `"format": "vertical"` at the top of `plan.json`, or pass `--vertical` to `render.mjs`. The frame becomes 1080×1920. Every scene type has its own tall layout: bigger type, stacked rows, and content kept in the top band so the face card does not cover it.', '', '- `cam`: `full` is full-screen face. `corner`, `right`, and `split` put the face in the rounded card under the graphic. A change from the card to `full` is the end-of-video move.', '- Overlays: `name`, `word`, and `caption`. On a vertical frame, `caption` and `word` sit between the graphic and the face card.', '- 16:9 plans with no `format` field render exactly as before.']
     lines.append("")
     lines.append("Style notes vs the HTML sample: window traffic lights are neutral grays (no extra colors), the screen-recording drop shadow is gone, the code editor is Inter (not a monospace font) on `#0b0b0b`, and track gray `.tr` is the sample's 14% ink mix `#dddddd`.")
     lines.append("")

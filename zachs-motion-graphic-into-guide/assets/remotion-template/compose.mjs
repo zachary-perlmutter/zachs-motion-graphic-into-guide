@@ -69,12 +69,10 @@ export function boxRuns(start, end, boxAt) {
 }
 
 export function fitFilter(b, W, H) {
-  if (b.w === W && b.h === H) return null;
-  const even = (v) => v - (v % 2);
-  const ar = b.w / b.h;
-  const cw = ar < W / H ? even(Math.round(H * ar)) : W;
-  const ch = ar < W / H ? H : even(Math.round(W / ar));
-  return `crop=${cw}:${ch}:${(W - cw) / 2}:${(H - ch) / 2},scale=${b.w}:${b.h},pad=${W}:${H}:${b.x}:${b.y}:white`;
+  // Cover the box from any footage shape: 16:9 footage also fills a 9:16 frame or face card.
+  const cover = `scale=${b.w}:${b.h}:force_original_aspect_ratio=increase,crop=${b.w}:${b.h}`;
+  if (b.w === W && b.h === H) return cover;
+  return `${cover},pad=${W}:${H}:${b.x}:${b.y}:white`;
 }
 
 export function packetCount(file) {

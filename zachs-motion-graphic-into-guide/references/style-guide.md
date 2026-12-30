@@ -36,6 +36,14 @@ Goal: a look people recognize as "Zach's brand." Inspired by Apple/Tesla simplic
 - Graphic full screen with his face in a **rounded box, bottom-right**, white border, **no shadow**.
 - Face box can move between spots (bottom-right → right half → bottom-left) as graphics change.
 
+## Vertical Reels (1080×1920)
+- Set `"format": "vertical"` in `plan.json`. Leave it out for the usual 1920×1080 video.
+- Keep words out of the top ~250px, the bottom ~20%, and the right-side icon column.
+- Default reel layout: graphic on top, then a one-line caption, then his face in a rounded card. `cam` value `corner`, `right`, or `split` all use that card. `full` is full-screen face.
+- End-of-video call to action: move `cam` from the card to `full`. The card grows to fill the frame.
+- Captions: `{"type":"caption","at","to","text"}` sits between the graphic and the face card. `word` overlays move into that same band.
+- Type on a phone is larger and stacked. Do not shrink a 16:9 board into the tall frame.
+
 ## Editing
 - Cut **every** quiet pause and breath ("I don't like any low points"). Jump cuts are fine.
 - First ~3 seconds need a very eye-catching moment (hook). Use AI-made, free-stock, or motion-graphic hooks — never ripped viral clips.
